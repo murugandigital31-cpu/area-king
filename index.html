@@ -1,0 +1,2895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>AREA KING — Battle Your Street. Rule Your Spot.</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23070b18%22/><text y=%22.9em%22 x=%2212%22 font-size=%2274%22>👑</text></svg>" />
+<style>
+  :root {
+    --bg-deep: #05070f;
+    --bg-panel: #0b1020;
+    --bg-card: rgba(16, 23, 44, 0.88);
+    --bg-glass: rgba(12, 18, 36, 0.72);
+    --cyan: #00f5ff;
+    --cyan-dim: rgba(0, 245, 255, 0.16);
+    --pink: #ff007a;
+    --pink-dim: rgba(255, 0, 122, 0.18);
+    --lime: #b8ff00;
+    --lime-dim: rgba(184, 255, 0, 0.16);
+    --amber: #ffb800;
+    --amber-dim: rgba(255, 184, 0, 0.18);
+    --violet: #9d4edd;
+    --text: #f3f7ff;
+    --text-muted: #8a99bb;
+    --border: rgba(0, 245, 255, 0.22);
+    --border-soft: rgba(255, 255, 255, 0.08);
+    --radius: 18px;
+    --font-display: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: var(--font-display);
+    overflow: hidden;
+  }
+
+  /* Ambient cyber grid background on desktop */
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(0, 245, 255, 0.09), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(255, 0, 122, 0.09), transparent 45%),
+      linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  }
+
+  /* Mobile arcade shell */
+  #app-shell {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    max-height: 880px;
+    background: linear-gradient(180deg, #080d1c 0%, #05070f 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 60px rgba(0, 245, 255, 0.14), 0 24px 80px rgba(0, 0, 0, 0.85);
+  }
+
+  @media (min-width: 480px) {
+    #app-shell {
+      height: min(94dvh, 860px);
+      border-radius: 30px;
+      border: 1.5px solid rgba(0, 245, 255, 0.28);
+    }
+  }
+
+  /* Screen shake animation */
+  .shake {
+    animation: screenShake 0.22s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  .shake-heavy {
+    animation: screenShakeHeavy 0.35s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes screenShake {
+    10%, 90% { transform: translate3d(-2px, 1px, 0); }
+    20%, 80% { transform: translate3d(3px, -2px, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
+    40%, 60% { transform: translate3d(4px, -1px, 0); }
+  }
+  @keyframes screenShakeHeavy {
+    10%, 90% { transform: translate3d(-5px, 3px, 0); }
+    20%, 80% { transform: translate3d(6px, -4px, 0); }
+    30%, 50%, 70% { transform: translate3d(-8px, 4px, 0); }
+    40%, 60% { transform: translate3d(8px, -3px, 0); }
+  }
+
+  /* Top App Bar */
+  #top-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px 10px;
+    background: rgba(8, 12, 26, 0.92);
+    border-bottom: 1px solid var(--border-soft);
+    z-index: 30;
+    gap: 8px;
+  }
+  #top-bar.visible { display: flex; }
+
+  .brand-mini {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-crown {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--amber), var(--pink));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 0 14px rgba(255, 184, 0, 0.45);
+    flex-shrink: 0;
+  }
+  .brand-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .brand-name {
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 1.4px;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .spot-tag {
+    font-size: 10.5px;
+    color: var(--cyan);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .pts-pill {
+    background: var(--amber-dim);
+    border: 1px solid rgba(255, 184, 0, 0.45);
+    color: var(--amber);
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+  }
+  .icon-chip {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-soft);
+    color: var(--text);
+    height: 30px;
+    min-width: 30px;
+    padding: 0 8px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+  }
+  .icon-chip:hover { border-color: var(--cyan); background: var(--cyan-dim); }
+  .icon-chip:active { transform: scale(0.92); }
+  .icon-chip.active { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+
+  /* Screen container */
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+  }
+  .screen.active { display: flex; }
+  .screen::-webkit-scrollbar { width: 4px; }
+  .screen::-webkit-scrollbar-thumb { background: rgba(0, 245, 255, 0.25); border-radius: 4px; }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 13px 16px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s, box-shadow 0.15s, filter 0.15s;
+    font-family: var(--font-display);
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary {
+    background: linear-gradient(135deg, #00f5ff 0%, #00b7ff 100%);
+    color: #04101c;
+    box-shadow: 0 0 24px rgba(0, 245, 255, 0.35);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-pink {
+    background: linear-gradient(135deg, #ff007a 0%, #ff4d4d 100%);
+    color: #fff;
+    box-shadow: 0 0 22px rgba(255, 0, 122, 0.35);
+  }
+  .btn-amber {
+    background: linear-gradient(135deg, #ffb800 0%, #ff7b00 100%);
+    color: #170e00;
+    box-shadow: 0 0 20px rgba(255, 184, 0, 0.35);
+  }
+  .btn-lime {
+    background: linear-gradient(135deg, #b8ff00 0%, #44f581 100%);
+    color: #071604;
+    box-shadow: 0 0 20px rgba(184, 255, 0, 0.3);
+  }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    border: 1px solid var(--border-soft);
+  }
+  .btn-ghost:hover { border-color: var(--cyan); background: rgba(0, 245, 255, 0.1); }
+  .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 11px; }
+
+  /* ==================== SCREEN 1: SPLASH & ONBOARDING ==================== */
+  #screen-splash {
+    padding: 22px 18px 20px;
+    justify-content: space-between;
+    background:
+      radial-gradient(circle at 50% 18%, rgba(0, 245, 255, 0.18), transparent 52%),
+      radial-gradient(circle at 50% 88%, rgba(255, 0, 122, 0.14), transparent 50%);
+  }
+
+  .hero-emblem {
+    text-align: center;
+    margin-top: 8px;
+  }
+  .emblem-ring {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: radial-gradient(circle, rgba(0, 245, 255, 0.2), rgba(5, 7, 15, 0.9));
+    box-shadow: 0 0 36px rgba(0, 245, 255, 0.32), inset 0 0 20px rgba(0, 245, 255, 0.22);
+  }
+  .emblem-ring::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 0, 122, 0.55);
+    animation: spinSlow 14s linear infinite;
+  }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+  .hero-title {
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    margin: 0;
+    background: linear-gradient(90deg, #00f5ff, #ffffff 48%, #ffb800);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 30px rgba(0, 245, 255, 0.2);
+  }
+  .hero-tagline {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 0.6px;
+  }
+  .hero-badge-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .micro-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #c9d6f2;
+  }
+
+  .onboard-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    backdrop-filter: blur(12px);
+  }
+  .card-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+
+  .guest-profile-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .avatar-orb {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    border: 2px solid var(--cyan);
+    background: rgba(0, 245, 255, 0.12);
+    box-shadow: 0 0 18px rgba(0, 245, 255, 0.25);
+    flex-shrink: 0;
+  }
+  .handle-input-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .handle-input {
+    width: 100%;
+    background: rgba(5, 9, 20, 0.85);
+    border: 1px solid rgba(0, 245, 255, 0.35);
+    border-radius: 11px;
+    padding: 9px 11px;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 15px;
+    font-family: var(--font-mono);
+    outline: none;
+    user-select: text;
+  }
+  .handle-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0, 245, 255, 0.15); }
+
+  .spot-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .spot-chip {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-soft);
+    border-radius: 11px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+  .spot-chip.selected {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    box-shadow: 0 0 14px rgba(0, 245, 255, 0.18);
+  }
+  .spot-chip-name { font-size: 12px; font-weight: 800; display: block; }
+  .spot-chip-hash { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); }
+
+  .privacy-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--text-muted);
+    background: rgba(184, 255, 0, 0.06);
+    border: 1px solid rgba(184, 255, 0, 0.22);
+    border-radius: 12px;
+    padding: 9px 11px;
+  }
+
+  /* ==================== SCREEN 2: SONAR RADAR HOME ==================== */
+  #screen-radar {
+    padding: 12px 14px 14px;
+    gap: 11px;
+  }
+
+  .boss-banner {
+    background: linear-gradient(135deg, rgba(255, 184, 0, 0.16), rgba(255, 0, 122, 0.14));
+    border: 1px solid rgba(255, 184, 0, 0.48);
+    border-radius: 16px;
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 0 22px rgba(255, 184, 0, 0.12);
+  }
+  .boss-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .boss-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: rgba(255, 184, 0, 0.2);
+    border: 1.5px solid var(--amber);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .boss-crown-pin {
+    position: absolute;
+    top: -9px;
+    right: -6px;
+    font-size: 14px;
+  }
+  .boss-info { min-width: 0; }
+  .boss-kicker {
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: var(--amber);
+    text-transform: uppercase;
+  }
+  .boss-name {
+    font-size: 14px;
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .boss-score {
+    font-size: 11px;
+    color: #ffe08a;
+    font-family: var(--font-mono);
+  }
+
+  /* Radar Control Strip */
+  .radar-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .range-pills {
+    display: flex;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+  }
+  .range-pill {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    transition: all 0.15s;
+  }
+  .range-pill.active {
+    background: var(--cyan);
+    color: #03121d;
+    box-shadow: 0 0 10px rgba(0, 245, 255, 0.4);
+  }
+
+  .empty-room-btn {
+    border: 1px solid rgba(157, 78, 221, 0.5);
+    background: rgba(157, 78, 221, 0.16);
+    color: #e0b3ff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .empty-room-btn.active {
+    background: var(--violet);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(157, 78, 221, 0.5);
+  }
+
+  /* Sonar Radar Stage */
+  .radar-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 315px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 22px;
+    background: radial-gradient(circle at center, rgba(0, 245, 255, 0.1) 0%, rgba(7, 12, 26, 0.92) 70%);
+    border: 1px solid rgba(0, 245, 255, 0.22);
+    overflow: hidden;
+  }
+
+  .radar-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 245, 255, 0.2);
+    pointer-events: none;
+  }
+  .radar-ring.r1 { width: 32%; height: 32%; }
+  .radar-ring.r2 { width: 62%; height: 62%; }
+  .radar-ring.r3 { width: 92%; height: 92%; border-style: dashed; }
+
+  .radar-crosshair-h, .radar-crosshair-v {
+    position: absolute;
+    background: rgba(0, 245, 255, 0.1);
+    pointer-events: none;
+  }
+  .radar-crosshair-h { width: 92%; height: 1px; }
+  .radar-crosshair-v { height: 92%; width: 1px; }
+
+  .radar-sweep {
+    position: absolute;
+    width: 92%;
+    height: 92%;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(0, 245, 255, 0.34) 0deg, rgba(0, 245, 255, 0.08) 42deg, transparent 70deg);
+    animation: radarSweep 3.2s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes radarSweep { to { transform: rotate(360deg); } }
+
+  .radar-me {
+    position: relative;
+    z-index: 6;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(0, 245, 255, 0.2);
+    border: 2px solid var(--cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 20px rgba(0, 245, 255, 0.55);
+    transition: opacity 0.25s, filter 0.25s;
+  }
+  .radar-me.ghosted {
+    opacity: 0.45;
+    border-style: dashed;
+    border-color: var(--violet);
+    box-shadow: 0 0 16px rgba(157, 78, 221, 0.45);
+  }
+
+  .radar-pulse-wave {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+    animation: sonarPulse 2.4s ease-out infinite;
+    pointer-events: none;
+  }
+  @keyframes sonarPulse {
+    0% { transform: scale(1); opacity: 0.75; }
+    100% { transform: scale(5.6); opacity: 0; }
+  }
+
+  .radar-blip {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    transition: transform 0.16s;
+  }
+  .radar-blip:hover { transform: translate(-50%, -50%) scale(1.12); z-index: 14; }
+  .blip-dot {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 0, 122, 0.22);
+    border: 2px solid var(--pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    box-shadow: 0 0 16px rgba(255, 0, 122, 0.5);
+    position: relative;
+  }
+  .blip-dot.bot {
+    background: rgba(157, 78, 221, 0.26);
+    border-color: var(--violet);
+    box-shadow: 0 0 16px rgba(157, 78, 221, 0.55);
+  }
+  .blip-dot.boss-blip {
+    border-color: var(--amber);
+    box-shadow: 0 0 18px rgba(255, 184, 0, 0.6);
+  }
+  .blip-tag {
+    margin-top: 3px;
+    background: rgba(5, 8, 18, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    padding: 1px 6px;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    font-family: var(--font-mono);
+  }
+  .blip-dist { color: var(--cyan); }
+
+  .radar-trap-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 8;
+    font-size: 16px;
+    filter: drop-shadow(0 0 8px rgba(255, 184, 0, 0.8));
+    animation: trapBlink 1.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes trapBlink { 0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 0.45; transform: translate(-50%, -50%) scale(0.86); } }
+
+  .radar-corner-status {
+    position: absolute;
+    top: 9px;
+    left: 10px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--cyan);
+    background: rgba(5, 8, 18, 0.78);
+    padding: 3px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 245, 255, 0.25);
+    z-index: 12;
+  }
+  .radar-corner-right {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--lime);
+    background: rgba(5, 8, 18, 0.78);
+    padding: 3px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(184, 255, 0, 0.28);
+    z-index: 12;
+  }
+  .radar-bottom-hint {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    background: rgba(5, 8, 18, 0.82);
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    z-index: 12;
+  }
+
+  /* Quick Action Grid */
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .action-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 15px;
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+  }
+  .action-tile:hover { border-color: var(--cyan); background: rgba(0, 245, 255, 0.08); }
+  .action-tile:active { transform: scale(0.96); }
+  .action-tile.bomb { border-color: rgba(255, 0, 122, 0.35); background: rgba(255, 0, 122, 0.1); }
+  .action-tile.ghost-on { border-color: var(--violet); background: rgba(157, 78, 221, 0.22); }
+  .tile-ico { font-size: 21px; flex-shrink: 0; }
+  .tile-title { font-size: 12.5px; font-weight: 800; display: block; line-height: 1.15; }
+  .tile-sub { font-size: 10.5px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+  .radar-footer-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 2px;
+  }
+
+  /* ==================== SCREEN 4: GAME ARENA ==================== */
+  #screen-arena {
+    padding: 12px 14px 12px;
+    gap: 10px;
+    justify-content: space-between;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(0, 245, 255, 0.1), transparent 60%),
+      linear-gradient(180deg, #070b18 0%, #05070f 100%);
+  }
+
+  .arena-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 9px 12px;
+  }
+  .arena-mode-pill {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .arena-timer {
+    font-size: 24px;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    color: var(--lime);
+    text-shadow: 0 0 14px rgba(184, 255, 0, 0.5);
+    min-width: 58px;
+    text-align: center;
+  }
+  .arena-timer.urgent { color: var(--pink); text-shadow: 0 0 16px rgba(255, 0, 122, 0.7); animation: pulseUrgent 0.45s infinite; }
+  @keyframes pulseUrgent { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+
+  .arena-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    position: relative;
+    min-height: 360px;
+  }
+
+  /* Floating taunts & particles layer */
+  #fx-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 40;
+  }
+  .float-particle {
+    position: absolute;
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--cyan);
+    text-shadow: 0 0 12px var(--cyan);
+    animation: floatUp 0.65s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+    100% { transform: translate(-50%, -75px) scale(1.3); opacity: 0; }
+  }
+  .taunt-bubble {
+    position: absolute;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 12.5px;
+    background: rgba(8, 12, 26, 0.92);
+    border: 1.5px solid var(--cyan);
+    color: var(--text);
+    box-shadow: 0 0 18px rgba(0, 245, 255, 0.35);
+    animation: tauntFloat 1.8s ease-out forwards;
+    white-space: nowrap;
+  }
+  .taunt-bubble.rival {
+    border-color: var(--pink);
+    box-shadow: 0 0 18px rgba(255, 0, 122, 0.35);
+  }
+  @keyframes tauntFloat {
+    0% { transform: translateY(14px) scale(0.85); opacity: 0; }
+    15% { transform: translateY(0) scale(1.04); opacity: 1; }
+    80% { transform: translateY(-22px) scale(1); opacity: 1; }
+    100% { transform: translateY(-44px) scale(0.95); opacity: 0; }
+  }
+
+  /* Fast Tap UI */
+  .vs-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .score-row-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .bar-track {
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.09s linear;
+  }
+  .bar-fill.me { background: linear-gradient(90deg, #00c8ff, #00f5ff); box-shadow: 0 0 12px var(--cyan); }
+  .bar-fill.rival { background: linear-gradient(90deg, #ff007a, #ff7b00); box-shadow: 0 0 12px var(--pink); }
+
+  .tap-reactor-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .tap-reactor {
+    width: 196px;
+    height: 196px;
+    border-radius: 50%;
+    border: 3px solid var(--cyan);
+    background: radial-gradient(circle at 35% 35%, rgba(0, 245, 255, 0.36), rgba(0, 120, 255, 0.12) 60%, rgba(5, 8, 18, 0.95));
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 0 38px rgba(0, 245, 255, 0.36), inset 0 0 28px rgba(0, 245, 255, 0.25);
+    transition: transform 0.05s, box-shadow 0.08s;
+    touch-action: manipulation;
+  }
+  .tap-reactor:active, .tap-reactor.hit {
+    transform: scale(0.92);
+    box-shadow: 0 0 58px rgba(0, 245, 255, 0.78), inset 0 0 36px rgba(184, 255, 0, 0.45);
+    border-color: var(--lime);
+  }
+  .tap-count-big {
+    font-size: 56px;
+    font-weight: 900;
+    line-height: 1;
+    font-family: var(--font-mono);
+  }
+  .tap-sub-label {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    margin-top: 6px;
+  }
+
+  .anticheat-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(184, 255, 0, 0.07);
+    border: 1px solid rgba(184, 255, 0, 0.25);
+    border-radius: 11px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--lime);
+  }
+  .anticheat-strip.warn {
+    background: rgba(255, 0, 122, 0.15);
+    border-color: var(--pink);
+    color: #ff8bc2;
+  }
+
+  /* Pass the Bomb UI */
+  .bomb-arena-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    position: relative;
+  }
+  .bomb-player-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    color: var(--text);
+    position: relative;
+  }
+  .bomb-player-card.targetable {
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(0, 245, 255, 0.26);
+  }
+  .bomb-player-card.targetable:hover { transform: scale(1.03); background: rgba(0, 245, 255, 0.12); }
+  .bomb-player-card.holding-bomb {
+    border-color: var(--pink);
+    background: rgba(255, 0, 122, 0.18);
+    box-shadow: 0 0 28px rgba(255, 0, 122, 0.45);
+    animation: bombPulse 0.42s ease-in-out infinite;
+  }
+  @keyframes bombPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+  .bomb-center-callout {
+    text-align: center;
+    background: rgba(255, 0, 122, 0.12);
+    border: 1px solid rgba(255, 0, 122, 0.35);
+    border-radius: 14px;
+    padding: 11px 12px;
+    font-weight: 800;
+    font-size: 13.5px;
+  }
+  .bomb-center-callout.safe {
+    background: rgba(0, 245, 255, 0.1);
+    border-color: rgba(0, 245, 255, 0.3);
+    color: var(--cyan);
+  }
+
+  /* Tug of War UI */
+  .tug-arena {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .tug-fighters {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 900;
+    font-size: 13px;
+  }
+  .tug-track-box {
+    position: relative;
+    height: 68px;
+    border-radius: 18px;
+    background: rgba(10, 16, 32, 0.95);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+  }
+  .tug-zone-win {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 16%;
+    background: rgba(0, 245, 255, 0.18);
+    border-right: 2px dashed var(--cyan);
+  }
+  .tug-zone-lose {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 16%;
+    background: rgba(255, 0, 122, 0.18);
+    border-left: 2px dashed var(--pink);
+  }
+  .tug-center-line {
+    position: absolute;
+    left: 50%; top: 0; bottom: 0;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .tug-rope {
+    position: relative;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--cyan), #ffffff 50%, var(--pink));
+    box-shadow: 0 0 16px rgba(0, 245, 255, 0.45);
+  }
+  .tug-knot {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fff;
+    border: 4px solid var(--amber);
+    box-shadow: 0 0 24px var(--amber);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    transition: left 0.08s linear;
+  }
+  .tug-pull-btn {
+    width: 100%;
+    height: 108px;
+    border-radius: 22px;
+    border: 2.5px solid var(--cyan);
+    background: linear-gradient(135deg, rgba(0, 245, 255, 0.25), rgba(0, 130, 255, 0.18));
+    color: #fff;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(0, 245, 255, 0.28);
+    touch-action: manipulation;
+  }
+  .tug-pull-btn:active { transform: scale(0.96); background: rgba(0, 245, 255, 0.42); }
+
+  /* Preset Emoji / Taunt Bar */
+  .taunt-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px;
+    background: rgba(10, 15, 30, 0.92);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+  }
+  .taunt-bar::-webkit-scrollbar { display: none; }
+  .taunt-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 6px 11px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 0.1s, border-color 0.15s;
+  }
+  .taunt-btn:hover { border-color: var(--cyan); background: var(--cyan-dim); }
+  .taunt-btn:active { transform: scale(0.9); }
+
+  /* ==================== SCREEN 5: RESULT & AREA BOSS ==================== */
+  #screen-result {
+    padding: 18px 16px 18px;
+    gap: 14px;
+    justify-content: space-between;
+  }
+  .result-hero {
+    text-align: center;
+    padding: 18px 14px;
+    border-radius: 20px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--cyan);
+    position: relative;
+    overflow: hidden;
+  }
+  .result-hero.boss-win {
+    border-color: var(--amber);
+    background: linear-gradient(160deg, rgba(255, 184, 0, 0.2), rgba(16, 23, 44, 0.92));
+    box-shadow: 0 0 36px rgba(255, 184, 0, 0.25);
+  }
+  .result-hero.loss {
+    border-color: var(--pink);
+    background: linear-gradient(160deg, rgba(255, 0, 122, 0.16), rgba(16, 23, 44, 0.92));
+  }
+  .result-icon { font-size: 48px; line-height: 1; margin-bottom: 8px; }
+  .result-title { font-size: 25px; font-weight: 900; letter-spacing: 1px; margin: 0; }
+  .result-sub { font-size: 12.5px; color: var(--text-muted); margin: 5px 0 0; }
+  .result-pts-badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 13px;
+    background: var(--lime-dim);
+    border: 1px solid var(--lime);
+    color: var(--lime);
+    font-family: var(--font-mono);
+  }
+
+  .scoreboard-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .score-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 7px 10px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .score-line.winner {
+    background: rgba(0, 245, 255, 0.12);
+    border: 1px solid rgba(0, 245, 255, 0.35);
+  }
+  .edge-stamp {
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+    color: var(--lime);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4px;
+  }
+  .edge-stamp.flagged { color: var(--pink); }
+
+  .result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .result-actions .full { grid-column: 1 / -1; }
+
+  /* ==================== OVERLAYS & MODALS ==================== */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 6, 15, 0.84);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 60;
+  }
+  .overlay.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 390px;
+    max-height: 86%;
+    overflow-y: auto;
+    background: #0d1428;
+    border: 1.5px solid var(--cyan);
+    border-radius: 22px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 0 42px rgba(0, 245, 255, 0.24);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 900; letter-spacing: 0.6px; }
+
+  /* Countdown ring */
+  .countdown-ring-wrap {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .countdown-ring-wrap svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+  .countdown-num {
+    font-size: 28px;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    color: var(--cyan);
+  }
+
+  .game-picker-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .game-pick-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 13px;
+    padding: 10px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .game-pick-card.selected {
+    border-color: var(--cyan);
+    background: var(--cyan-dim);
+  }
+  .gp-title { font-size: 12.5px; font-weight: 800; display: block; }
+  .gp-sub { font-size: 10.5px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+  /* Leaderboard Tabs */
+  .tab-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 800;
+    font-size: 12px;
+    padding: 7px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--cyan); color: #04131e; }
+
+  .lb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid transparent;
+    font-size: 13px;
+  }
+  .lb-row.me { border-color: var(--cyan); background: rgba(0, 245, 255, 0.1); }
+  .lb-rank {
+    width: 26px;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    color: var(--amber);
+  }
+
+  /* Supabase Live Inspector */
+  .db-code {
+    background: #060912;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 10px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: #a8d8ff;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 290px;
+    overflow-y: auto;
+    user-select: text;
+  }
+
+  /* Toast Banner */
+  #toast {
+    position: absolute;
+    top: 62px;
+    left: 14px;
+    right: 14px;
+    background: rgba(11, 18, 36, 0.96);
+    border: 1.5px solid var(--cyan);
+    color: var(--text);
+    padding: 10px 13px;
+    border-radius: 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    z-index: 90;
+    transform: translateY(-20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Confetti Canvas */
+  #confetti-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
+</style>
+</head>
+<body>
+
+<div id="app-shell">
+  <canvas id="confetti-canvas"></canvas>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- PERSISTENT TOP HUD -->
+  <header id="top-bar">
+    <div class="brand-mini">
+      <div class="brand-crown">👑</div>
+      <div class="brand-meta">
+        <span class="brand-name">AREA KING</span>
+        <span class="spot-tag" id="hud-spot">Bus Stand Road · tf34b7x</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pts-pill" id="hud-pts">0 PTS</span>
+      <button class="icon-chip" id="btn-sound" title="Toggle Arcade Sound" aria-label="Toggle Sound">🔊</button>
+      <button class="icon-chip" id="btn-db" title="Live Supabase Schema Inspector" aria-label="Inspect Supabase State">DB</button>
+    </div>
+  </header>
+
+  <!-- ==================== SCREEN 1: SPLASH & ONBOARDING ==================== -->
+  <section id="screen-splash" class="screen active">
+    <div class="hero-emblem">
+      <div class="emblem-ring"><span style="font-size:44px">👑</span></div>
+      <h1 class="hero-title">AREA KING</h1>
+      <p class="hero-tagline">Battle Your Street. Rule Your Spot.</p>
+      <div class="hero-badge-row">
+        <span class="micro-badge">⚡ 10–15s Micro-Games</span>
+        <span class="micro-badge">📡 50m–500m Radar</span>
+        <span class="micro-badge">🛡️ Geohash Privacy</span>
+      </div>
+    </div>
+
+    <div class="onboard-card">
+      <div>
+        <div class="card-label">1-Tap Anonymous Guest Login</div>
+        <div class="guest-profile-row" style="margin-top:8px">
+          <div class="avatar-orb" id="onboard-avatar">🐯</div>
+          <div class="handle-input-wrap">
+            <input id="onboard-username" class="handle-input" type="text" maxlength="18" value="NeonTiger_42" aria-label="Guest Nickname" />
+            <span style="font-size:10.5px;color:var(--text-muted)">Guest UUID ready · Save rank later via Google / OTP</span>
+          </div>
+          <button class="icon-chip" id="btn-reroll" title="Randomize Avatar & Name" style="height:40px;width:40px;font-size:18px">🎲</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-label" style="margin-bottom:7px">Pick Your Hyper-Local Spot (Geohash-7)</div>
+        <div class="spot-chips" id="spot-chips">
+          <button class="spot-chip selected" data-spot="Bus Stand Road" data-hash="tf34b7x">
+            <span class="spot-chip-name">Bus Stand Road</span>
+            <span class="spot-chip-hash">#tf34b7x · ~150m</span>
+          </button>
+          <button class="spot-chip" data-spot="T. Nagar Bazaar" data-hash="tf34c2q">
+            <span class="spot-chip-name">T. Nagar Bazaar</span>
+            <span class="spot-chip-hash">#tf34c2q · ~150m</span>
+          </button>
+          <button class="spot-chip" data-spot="Campus Tea Stall" data-hash="tf34a9k">
+            <span class="spot-chip-name">Campus Tea Stall</span>
+            <span class="spot-chip-hash">#tf34a9k · ~150m</span>
+          </button>
+          <button class="spot-chip" data-spot="Marina Beach Pier" data-hash="tf34f1m">
+            <span class="spot-chip-name">Marina Beach Pier</span>
+            <span class="spot-chip-hash">#tf34f1m · ~150m</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="privacy-note">
+        <span>📍</span>
+        <span><strong>Location Permission:</strong> Exact GPS is never stored or broadcast — only your ~150m <code style="color:var(--lime)">geohash_7</code> bucket &amp; rounded distance (~120m).</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-primary" id="btn-enter-turf">⚡ ALLOW LOCATION &amp; ENTER TURF</button>
+        <button class="btn btn-ghost btn-sm" id="btn-real-gps">🛰️ Use Real Browser GPS (Optional)</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;font-size:11px;color:var(--text-muted)">
+      Interactive MVP Prototype · Flutter + Supabase Blueprint
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: SONAR RADAR HOME ==================== -->
+  <section id="screen-radar" class="screen">
+    <!-- Area Boss Banner -->
+    <div class="boss-banner">
+      <div class="boss-left">
+        <div class="boss-avatar" id="boss-avatar">🐍<span class="boss-crown-pin">👑</span></div>
+        <div class="boss-info">
+          <div class="boss-kicker">CURRENT AREA BOSS</div>
+          <div class="boss-name" id="boss-name">VoltCobra_99</div>
+          <div class="boss-score" id="boss-score">Record: 68 taps · Fast Tap</div>
+        </div>
+      </div>
+      <button class="btn btn-amber btn-sm" id="btn-ghost-boss">👻 Beat Boss</button>
+    </div>
+
+    <!-- Auto-Expanding Radar Range & Empty Room Controls -->
+    <div class="radar-controls">
+      <div class="range-pills" id="range-pills">
+        <button class="range-pill active" data-range="500m">500m</button>
+        <button class="range-pill" data-range="2km">2km</button>
+        <button class="range-pill" data-range="5km">5km</button>
+        <button class="range-pill" data-range="Town">Town</button>
+      </div>
+      <button class="empty-room-btn" id="btn-empty-room" title="Test Empty-Room auto-expand + AI Shadow Bot fallback">🤖 Empty-Room Sim</button>
+    </div>
+
+    <!-- Sonar Radar Canvas -->
+    <div class="radar-stage" id="radar-stage">
+      <div class="radar-corner-status" id="radar-status">SCANNING 500m</div>
+      <div class="radar-corner-right" id="radar-count">4 RIVALS LIVE</div>
+      <div class="radar-ring r1"></div>
+      <div class="radar-ring r2"></div>
+      <div class="radar-ring r3"></div>
+      <div class="radar-crosshair-h"></div>
+      <div class="radar-crosshair-v"></div>
+      <div class="radar-sweep"></div>
+      <div class="radar-pulse-wave"></div>
+      <div class="radar-me" id="radar-me">🐯</div>
+      <div id="radar-blips-layer" style="position:absolute;inset:0;"></div>
+      <div class="radar-bottom-hint" id="radar-hint">Tap any glowing rival to challenge (1v1)</div>
+    </div>
+
+    <!-- Quick Action Tiles -->
+    <div class="action-grid">
+      <button class="action-tile" id="btn-quick-duel">
+        <span class="tile-ico">⚡</span>
+        <span>
+          <span class="tile-title">Quick 1v1 Duel</span>
+          <span class="tile-sub">Fast Tap / Tug of War</span>
+        </span>
+      </button>
+      <button class="action-tile bomb" id="btn-drop-bomb">
+        <span class="tile-ico">💣</span>
+        <span>
+          <span class="tile-title">Drop Bomb (3+)</span>
+          <span class="tile-sub">Party Hot-Potato</span>
+        </span>
+      </button>
+      <button class="action-tile" id="btn-ghost-toggle">
+        <span class="tile-ico">👻</span>
+        <span>
+          <span class="tile-title" id="ghost-label">Ghost Mode: OFF</span>
+          <span class="tile-sub" id="ghost-sub">Visible on radar</span>
+        </span>
+      </button>
+      <button class="action-tile" id="btn-open-leaderboard">
+        <span class="tile-ico">🏆</span>
+        <span>
+          <span class="tile-title">Leaderboard</span>
+          <span class="tile-sub">Spot / Street / Town</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="radar-footer-strip">
+      <button class="btn btn-ghost btn-sm" id="btn-sim-incoming" style="flex:1">📲 Test Incoming Challenge</button>
+      <button class="btn btn-ghost btn-sm" id="btn-plant-trap-home">⚠️ Plant Trap</button>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 4: GAME ARENA ==================== -->
+  <section id="screen-arena" class="screen">
+    <div id="fx-layer"></div>
+
+    <div class="arena-hud">
+      <div>
+        <div class="arena-mode-pill" id="arena-mode-label">⚡ FAST TAP · 1V1</div>
+        <div style="font-size:11px;color:var(--text-muted)" id="arena-match-sub">vs PixelFox_17 (~120m)</div>
+      </div>
+      <div class="arena-timer" id="arena-timer">10.0s</div>
+      <button class="icon-chip" id="btn-quit-match" title="Exit Match">✕</button>
+    </div>
+
+    <div class="arena-stage" id="arena-stage">
+      <!-- Dynamic mini-game UI mounts here -->
+    </div>
+
+    <!-- Safe Preset Emoji / Taunt Bar (No Open Chat) -->
+    <div>
+      <div style="font-size:9.5px;color:var(--text-muted);letter-spacing:0.8px;margin-bottom:5px;display:flex;justify-content:space-between">
+        <span>PRESET TAUNTS (SAFE · NO OPEN CHAT)</span>
+        <span id="haptic-hint">SPACE / TAP SUPPORTED</span>
+      </div>
+      <div class="taunt-bar" id="taunt-bar">
+        <button class="taunt-btn" data-taunt="🔥">🔥</button>
+        <button class="taunt-btn" data-taunt="😂">😂</button>
+        <button class="taunt-btn" data-taunt="⚡">⚡</button>
+        <button class="taunt-btn" data-taunt="Too slow!">Too slow!</button>
+        <button class="taunt-btn" data-taunt="Rematch?">Rematch?</button>
+        <button class="taunt-btn" data-taunt="Area Boss! 👑">Area Boss! 👑</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 5: RESULT & AREA BOSS ==================== -->
+  <section id="screen-result" class="screen">
+    <div class="result-hero" id="result-hero">
+      <div class="result-icon" id="result-icon">👑</div>
+      <h2 class="result-title" id="result-title">VICTORY!</h2>
+      <p class="result-sub" id="result-sub">You ruled Bus Stand Road!</p>
+      <div class="result-pts-badge" id="result-pts">+50 AREA PTS</div>
+    </div>
+
+    <div class="scoreboard-card">
+      <div class="card-label">Match Summary</div>
+      <div id="result-scores"></div>
+      <div class="edge-stamp" id="result-edge-stamp">
+        <span>✓ Verified by validate-match-score</span>
+        <span id="result-match-id">#M-8492</span>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-primary" id="btn-rematch">🔁 Rematch</button>
+      <button class="btn btn-amber" id="btn-result-ghost">👻 Beat Area Boss</button>
+      <button class="btn btn-pink" id="btn-leave-trap">⚠️ Leave a Trap</button>
+      <button class="btn btn-ghost" id="btn-result-lb">🏆 Leaderboard</button>
+      <button class="btn btn-ghost full" id="btn-back-radar">📡 Back to Sonar Radar</button>
+    </div>
+  </section>
+
+  <!-- ==================== OVERLAY 3: CHALLENGE / LOBBY ==================== -->
+  <div class="overlay" id="overlay-lobby">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title" id="lobby-title">⚡ CHALLENGE RIVAL</span>
+        <button class="icon-chip" id="btn-close-lobby">✕</button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.04);padding:11px;border-radius:14px">
+        <div class="avatar-orb" id="lobby-rival-avatar" style="width:48px;height:48px;font-size:24px;border-color:var(--pink)">🦊</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:900;font-size:15px" id="lobby-rival-name">PixelFox_17</div>
+          <div style="font-size:11.5px;color:var(--cyan);font-family:var(--font-mono)" id="lobby-rival-meta">~120m away · Idle</div>
+        </div>
+        <button class="icon-chip" id="btn-report-rival" title="Safety: Report / Block Player" style="color:#ff8bc2;border-color:rgba(255,0,122,0.35)">🚩</button>
+      </div>
+
+      <div class="countdown-ring-wrap">
+        <svg width="78" height="78" viewBox="0 0 78 78">
+          <circle cx="39" cy="39" r="33" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="5" />
+          <circle id="lobby-ring-progress" cx="39" cy="39" r="33" fill="none" stroke="#00f5ff" stroke-width="5" stroke-dasharray="207.3" stroke-dashoffset="0" stroke-linecap="round" />
+        </svg>
+        <span class="countdown-num" id="lobby-countdown">10</span>
+      </div>
+
+      <div id="lobby-game-picker-section">
+        <div class="card-label" style="margin-bottom:7px">Select Micro-Game</div>
+        <div class="game-picker-grid" id="game-picker-grid">
+          <button class="game-pick-card selected" data-game="auto">
+            <span class="gp-title">🎲 Auto-Select</span>
+            <span class="gp-sub">Instant random pick</span>
+          </button>
+          <button class="game-pick-card" data-game="fast_tap">
+            <span class="gp-title">⚡ Fast Tap</span>
+            <span class="gp-sub">10s 1v1 speed war</span>
+          </button>
+          <button class="game-pick-card" data-game="tug_of_war">
+            <span class="gp-title">🪢 Tug of War</span>
+            <span class="gp-sub">12s plasma rope pull</span>
+          </button>
+          <button class="game-pick-card" data-game="pass_bomb">
+            <span class="gp-title">💣 Pass Bomb</span>
+            <span class="gp-sub">15s 4-player chaos</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="lobby-incoming-banner" style="display:none;text-align:center;font-size:13px;color:#ffe08a;background:var(--amber-dim);border:1px solid var(--amber);border-radius:12px;padding:10px">
+        Challenged you to <strong id="incoming-game-name">Fast Tap</strong>! Accept before timer runs out.
+      </div>
+
+      <div style="display:flex;gap:9px" id="lobby-actions">
+        <button class="btn btn-ghost" id="btn-lobby-decline" style="flex:1">Decline</button>
+        <button class="btn btn-primary" id="btn-lobby-accept" style="flex:1.6">⚡ SEND CHALLENGE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OVERLAY: LEADERBOARD ==================== -->
+  <div class="overlay" id="overlay-leaderboard">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">🏆 AREA LEADERBOARD</span>
+        <button class="icon-chip" id="btn-close-lb">✕</button>
+      </div>
+      <div class="tab-strip" id="lb-tabs">
+        <button class="tab-btn active" data-scope="spot">Spot (150m)</button>
+        <button class="tab-btn" data-scope="street">Street (1km)</button>
+        <button class="tab-btn" data-scope="town">Town (5km)</button>
+      </div>
+      <div id="lb-list" style="display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+  </div>
+
+  <!-- ==================== OVERLAY: LIVE SUPABASE INSPECTOR ==================== -->
+  <div class="overlay" id="overlay-db">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">🗄️ LIVE SUPABASE SCHEMA</span>
+        <button class="icon-chip" id="btn-close-db">✕</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted)">
+        Simulated real-time state mirroring your blueprint tables (<code style="color:var(--cyan)">profiles</code>, <code style="color:var(--cyan)">active_locations</code>, <code style="color:var(--cyan)">matches</code>, <code style="color:var(--cyan)">area_bosses</code>, <code style="color:var(--cyan)">area_traps</code>).
+      </div>
+      <div class="tab-strip" id="db-tabs" style="grid-template-columns:repeat(3,1fr)">
+        <button class="tab-btn active" data-table="profiles">profiles</button>
+        <button class="tab-btn" data-table="area_bosses">area_bosses</button>
+        <button class="tab-btn" data-table="matches">matches</button>
+      </div>
+      <div class="tab-strip" id="db-tabs-2" style="grid-template-columns:repeat(3,1fr)">
+        <button class="tab-btn" data-table="active_locations">locations</button>
+        <button class="tab-btn" data-table="area_traps">area_traps</button>
+        <button class="tab-btn" data-table="user_reports">reports</button>
+      </div>
+      <pre class="db-code" id="db-json"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ===================== WEB AUDIO ARCADE SFX ENGINE =====================
+  const SFX = {
+    enabled: true,
+    ctx: null,
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    tone(freq, dur = 0.08, type = 'sine', vol = 0.12, slideTo = null) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    },
+    radarPing() { this.tone(880, 0.14, 'sine', 0.06, 1320); },
+    tap(combo = 1) { this.tone(360 + Math.min(combo * 14, 520), 0.055, 'triangle', 0.13, 680); },
+    ropePull() { this.tone(240, 0.07, 'sawtooth', 0.09, 420); },
+    bombTick(urgent) { this.tone(urgent ? 940 : 580, 0.06, 'square', urgent ? 0.14 : 0.08); },
+    bombPass() { this.tone(420, 0.12, 'triangle', 0.14, 980); },
+    boom() { this.tone(150, 0.45, 'sawtooth', 0.22, 32); },
+    taunt() { this.tone(620, 0.09, 'sine', 0.1, 880); },
+    trapPlant() { this.tone(320, 0.11, 'square', 0.1, 520); },
+    victory() {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.18, 'triangle', 0.14), i * 95));
+    },
+    defeat() {
+      [340, 290, 220].forEach((f, i) => setTimeout(() => this.tone(f, 0.2, 'sawtooth', 0.11), i * 130));
+    },
+  };
+
+  function vibrate(pattern) {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(pattern); } catch (_) {}
+    }
+  }
+
+  function shakeScreen(heavy = false) {
+    const shell = document.getElementById('app-shell');
+    shell.classList.remove('shake', 'shake-heavy');
+    void shell.offsetWidth;
+    shell.classList.add(heavy ? 'shake-heavy' : 'shake');
+  }
+
+  // ===================== RANDOM PROFILE DATA =====================
+  const ADJ = ['Neon', 'Cyber', 'Volt', 'Turbo', 'Street', 'Hyper', 'Nitro', 'Shadow', 'Blaze', 'Pixel'];
+  const NOUN = ['Tiger', 'Cobra', 'Bull', 'Viper', 'Hawk', 'Panther', 'Shark', 'Lion', 'King', 'Fox'];
+  const AVATARS = ['🐯', '🐍', '🐂', '🦅', '🦈', '🦁', '🦊', '🐺', '🐉', '⚡'];
+
+  function genRandomProfile() {
+    const a = ADJ[Math.floor(Math.random() * ADJ.length)];
+    const n = NOUN[Math.floor(Math.random() * NOUN.length)];
+    const num = Math.floor(10 + Math.random() * 89);
+    const av = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    return { username: `${a}${n}_${num}`, avatar: av };
+  }
+
+  // Simple base32 geohash encoder for real GPS option
+  function encodeGeohash(lat, lon, precision = 7) {
+    const base32 = '0123456789bcdefghjkmnpqrstuvwxyz';
+    let idx = 0, bit = 0, evenBit = true, geohash = '';
+    let latMin = -90, latMax = 90, lonMin = -180, lonMax = 180;
+    while (geohash.length < precision) {
+      if (evenBit) {
+        const lonMid = (lonMin + lonMax) / 2;
+        if (lon >= lonMid) { idx = idx * 2 + 1; lonMin = lonMid; }
+        else { idx = idx * 2; lonMax = lonMid; }
+      } else {
+        const latMid = (latMin + latMax) / 2;
+        if (lat >= latMid) { idx = idx * 2 + 1; latMin = latMid; }
+        else { idx = idx * 2; latMax = latMid; }
+      }
+      evenBit = !evenBit;
+      if (++bit === 5) {
+        geohash += base32.charAt(idx);
+        bit = 0; idx = 0;
+      }
+    }
+    return geohash;
+  }
+
+  // ===================== APP & SIMULATED SUPABASE STATE =====================
+  const state = {
+    user: {
+      id: 'usr_' + Math.random().toString(36).slice(2, 10),
+      username: 'NeonTiger_42',
+      avatar: '🐯',
+      is_guest: true,
+      is_ghost_mode: false,
+      total_wins: 0,
+      total_points: 120,
+    },
+    spot: {
+      name: 'Bus Stand Road',
+      geohash_7: 'tf34b7x',
+      geohash_6: 'tf34b7',
+      lat_approx: 13.082,
+      lng_approx: 80.271,
+    },
+    radarRange: '500m',
+    emptyRoomSim: false,
+    rivals: [
+      { id: 'rv_1', username: 'VoltCobra_99', avatar: '🐍', dist: '~85m', range: '500m', x: 28, y: 27, isBoss: true, isBot: false, points: 480, skill: 5.8 },
+      { id: 'rv_2', username: 'PixelFox_17', avatar: '🦊', dist: '~140m', range: '500m', x: 74, y: 31, isBoss: false, isBot: false, points: 310, skill: 4.9 },
+      { id: 'rv_3', username: 'MadrasBull_07', avatar: '🐂', dist: '~260m', range: '500m', x: 69, y: 74, isBoss: false, isBot: false, points: 255, skill: 4.4 },
+      { id: 'rv_4', username: 'NitroHawk_55', avatar: '🦅', dist: '~410m', range: '500m', x: 24, y: 72, isBoss: false, isBot: false, points: 195, skill: 4.1 },
+      { id: 'rv_5', username: 'StreetLion_88', avatar: '🦁', dist: '~1.3km', range: '2km', x: 82, y: 52, isBoss: false, isBot: false, points: 540, skill: 5.5 },
+      { id: 'rv_6', username: 'BlazeShark_21', avatar: '🦈', dist: '~3.4km', range: '5km', x: 18, y: 48, isBoss: false, isBot: false, points: 610, skill: 6.0 },
+    ],
+    shadowBots: [
+      { id: 'bot_1', username: 'ShadowBot_X', avatar: '🤖', dist: '~300m (AI)', range: '2km', x: 72, y: 34, isBoss: false, isBot: true, points: 220, skill: 4.3 },
+      { id: 'bot_2', username: 'NeonDroid_09', avatar: '👾', dist: '~650m (AI)', range: '2km', x: 27, y: 68, isBoss: false, isBot: true, points: 185, skill: 3.9 },
+    ],
+    areaBoss: {
+      geohash_7: 'tf34b7x',
+      spot_name: 'Bus Stand Road',
+      boss_id: 'rv_1',
+      boss_name: 'VoltCobra_99',
+      boss_avatar: '🐍',
+      high_score: 58,
+      game_type: 'fast_tap',
+      captured_at: new Date().toISOString(),
+    },
+    traps: [],
+    matches: [],
+    reports: [],
+    blockedIds: new Set(),
+
+    // Lobby & Match runtime
+    lobby: {
+      mode: 'outgoing', // 'outgoing' | 'incoming'
+      rival: null,
+      selectedGame: 'auto',
+      countdown: 10,
+      timerId: null,
+    },
+    activeMatch: null,
+    lastMatchConfig: null,
+    activeDbTable: 'profiles',
+    activeLbScope: 'spot',
+  };
+
+  // ===================== TOAST & NAVIGATION =====================
+  let toastTimeout = null;
+  function showToast(msg, borderColor = 'var(--cyan)') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.borderColor = borderColor;
+    el.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const topBar = document.getElementById('top-bar');
+    if (id === 'screen-splash') topBar.classList.remove('visible');
+    else topBar.classList.add('visible');
+    updateHud();
+  }
+
+  function updateHud() {
+    document.getElementById('hud-spot').textContent = `${state.spot.name} · ${state.spot.geohash_7}`;
+    document.getElementById('hud-pts').textContent = `${state.user.total_points} PTS`;
+    document.getElementById('radar-me').textContent = state.user.avatar;
+    document.getElementById('radar-me').classList.toggle('ghosted', state.user.is_ghost_mode);
+
+    // Boss Banner
+    document.getElementById('boss-avatar').innerHTML = `${state.areaBoss.boss_avatar}<span class="boss-crown-pin">👑</span>`;
+    document.getElementById('boss-name').textContent = state.areaBoss.boss_name;
+    document.getElementById('boss-score').textContent = `Record: ${state.areaBoss.high_score} pts · ${formatGameName(state.areaBoss.game_type)}`;
+  }
+
+  function formatGameName(type) {
+    if (type === 'fast_tap') return 'Fast Tap';
+    if (type === 'tug_of_war') return 'Tug of War';
+    if (type === 'pass_bomb') return 'Pass the Bomb';
+    return type;
+  }
+
+  // ===================== SCREEN 1: ONBOARDING =====================
+  document.getElementById('btn-reroll').addEventListener('click', () => {
+    SFX.tap(3);
+    const p = genRandomProfile();
+    state.user.username = p.username;
+    state.user.avatar = p.avatar;
+    document.getElementById('onboard-username').value = p.username;
+    document.getElementById('onboard-avatar').textContent = p.avatar;
+  });
+
+  document.querySelectorAll('#spot-chips .spot-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      SFX.tap(1);
+      document.querySelectorAll('#spot-chips .spot-chip').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.spot.name = btn.dataset.spot;
+      state.spot.geohash_7 = btn.dataset.hash;
+      state.spot.geohash_6 = btn.dataset.hash.slice(0, 6);
+      state.areaBoss.geohash_7 = state.spot.geohash_7;
+      state.areaBoss.spot_name = state.spot.name;
+    });
+  });
+
+  document.getElementById('btn-real-gps').addEventListener('click', () => {
+    SFX.radarPing();
+    if (!navigator.geolocation) {
+      showToast('GPS unavailable in this browser — using simulated geohash!', 'var(--amber)');
+      return;
+    }
+    showToast('Requesting privacy-safe rounded GPS...', 'var(--cyan)');
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const lat = Number(pos.coords.latitude.toFixed(3));
+        const lng = Number(pos.coords.longitude.toFixed(3));
+        const gh7 = encodeGeohash(lat, lng, 7);
+        state.spot = { name: 'Your Live Spot', geohash_7: gh7, geohash_6: gh7.slice(0, 6), lat_approx: lat, lng_approx: lng };
+        state.areaBoss.geohash_7 = gh7;
+        state.areaBoss.spot_name = 'Your Live Spot';
+        showToast(`GPS locked! Privacy geohash: #${gh7} (~150m)`, 'var(--lime)');
+      },
+      () => {
+        showToast('Location permission skipped — continuing with simulated turf.', 'var(--amber)');
+      },
+      { timeout: 5000 }
+    );
+  });
+
+  document.getElementById('btn-enter-turf').addEventListener('click', () => {
+    const raw = document.getElementById('onboard-username').value.trim();
+    state.user.username = raw || 'NeonTiger_42';
+    SFX.victory();
+    vibrate(25);
+    showScreen('screen-radar');
+    renderRadar();
+    showToast(`Welcome ${state.user.username}! Scanning ${state.spot.name}...`);
+  });
+
+  // ===================== SCREEN 2: SONAR RADAR =====================
+  function getVisibleRivals() {
+    if (state.emptyRoomSim) {
+      return state.shadowBots;
+    }
+    const order = { '500m': 1, '2km': 2, '5km': 3, 'Town': 4 };
+    const maxLevel = order[state.radarRange] || 1;
+    return state.rivals.filter(r => !state.blockedIds.has(r.id) && (order[r.range] || 1) <= maxLevel);
+  }
+
+  function renderRadar() {
+    const layer = document.getElementById('radar-blips-layer');
+    layer.innerHTML = '';
+
+    const rivals = getVisibleRivals();
+    document.getElementById('radar-status').textContent = state.emptyRoomSim
+      ? `AUTO-EXPANDED → ${state.radarRange}`
+      : `SCANNING ${state.radarRange}`;
+    document.getElementById('radar-count').textContent = state.emptyRoomSim
+      ? `${rivals.length} AI SHADOW BOTS`
+      : `${rivals.length} RIVALS LIVE`;
+    document.getElementById('radar-hint').textContent = state.emptyRoomSim
+      ? 'Empty room detected! AI Bots + Ghost Boss active'
+      : 'Tap any glowing rival to challenge (1v1)';
+
+    // Render planted traps
+    state.traps.filter(t => !t.is_triggered).forEach(t => {
+      const pin = document.createElement('div');
+      pin.className = 'radar-trap-pin';
+      pin.style.left = `${t.x}%`;
+      pin.style.top = `${t.y}%`;
+      pin.textContent = '⚠️';
+      pin.title = 'Planted Area Trap';
+      layer.appendChild(pin);
+    });
+
+    // Render player blips
+    rivals.forEach(r => {
+      const btn = document.createElement('button');
+      btn.className = 'radar-blip';
+      btn.style.left = `${r.x}%`;
+      btn.style.top = `${r.y}%`;
+      btn.setAttribute('aria-label', `Challenge ${r.username}`);
+      const isBoss = state.areaBoss.boss_id === r.id;
+      btn.innerHTML = `
+        <div class="blip-dot ${r.isBot ? 'bot' : ''} ${isBoss ? 'boss-blip' : ''}">
+          ${r.avatar}
+          ${isBoss ? '<span style="position:absolute;top:-9px;right:-5px;font-size:12px">👑</span>' : ''}
+        </div>
+        <span class="blip-tag">${r.username.split('_')[0]} <span class="blip-dist">${r.dist}</span></span>
+      `;
+      btn.addEventListener('click', () => {
+        SFX.radarPing();
+        openLobby('outgoing', r, 'auto');
+      });
+      layer.appendChild(btn);
+    });
+  }
+
+  document.querySelectorAll('#range-pills .range-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      SFX.radarPing();
+      state.radarRange = btn.dataset.range;
+      document.querySelectorAll('#range-pills .range-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderRadar();
+    });
+  });
+
+  document.getElementById('btn-empty-room').addEventListener('click', () => {
+    state.emptyRoomSim = !state.emptyRoomSim;
+    const btn = document.getElementById('btn-empty-room');
+    btn.classList.toggle('active', state.emptyRoomSim);
+    SFX.radarPing();
+    if (state.emptyRoomSim) {
+      state.radarRange = '2km';
+      document.querySelectorAll('#range-pills .range-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.range === '2km');
+      });
+      showToast('Empty Room! Auto-expanding 500m → 2km & spawning AI Shadow Bots 🤖', 'var(--violet)');
+    } else {
+      state.radarRange = '500m';
+      document.querySelectorAll('#range-pills .range-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.range === '500m');
+      });
+      showToast('Live nearby players restored!', 'var(--cyan)');
+    }
+    renderRadar();
+  });
+
+  document.getElementById('btn-ghost-toggle').addEventListener('click', () => {
+    state.user.is_ghost_mode = !state.user.is_ghost_mode;
+    SFX.tap(2);
+    const tile = document.getElementById('btn-ghost-toggle');
+    tile.classList.toggle('ghost-on', state.user.is_ghost_mode);
+    document.getElementById('ghost-label').textContent = state.user.is_ghost_mode ? 'Ghost Mode: ON' : 'Ghost Mode: OFF';
+    document.getElementById('ghost-sub').textContent = state.user.is_ghost_mode ? 'Hidden from rivals' : 'Visible on radar';
+    updateHud();
+    showToast(
+      state.user.is_ghost_mode ? '👻 Ghost Mode ON — You are invisible on nearby radars.' : '📡 Ghost Mode OFF — You are live on radar.',
+      state.user.is_ghost_mode ? 'var(--violet)' : 'var(--cyan)'
+    );
+  });
+
+  document.getElementById('btn-quick-duel').addEventListener('click', () => {
+    const rivals = getVisibleRivals();
+    const pick = rivals[Math.floor(Math.random() * rivals.length)] || state.shadowBots[0];
+    SFX.radarPing();
+    openLobby('outgoing', pick, 'fast_tap');
+  });
+
+  document.getElementById('btn-drop-bomb').addEventListener('click', () => {
+    const rivals = getVisibleRivals();
+    SFX.bombPass();
+    openLobby('outgoing', rivals[0] || state.shadowBots[0], 'pass_bomb');
+  });
+
+  document.getElementById('btn-ghost-boss').addEventListener('click', () => {
+    startGhostBossMatch();
+  });
+
+  document.getElementById('btn-sim-incoming').addEventListener('click', () => {
+    const rivals = getVisibleRivals();
+    const challenger = rivals[Math.floor(Math.random() * rivals.length)] || state.shadowBots[0];
+    const games = ['fast_tap', 'tug_of_war', 'pass_bomb'];
+    const g = games[Math.floor(Math.random() * games.length)];
+    SFX.radarPing();
+    vibrate([40, 40, 40]);
+    openLobby('incoming', challenger, g);
+  });
+
+  function plantAreaTrap() {
+    SFX.trapPlant();
+    vibrate(30);
+    const trap = {
+      id: 'trap_' + Math.random().toString(36).slice(2, 8),
+      geohash_7: state.spot.geohash_7,
+      planted_by: state.user.id,
+      is_triggered: false,
+      x: 24 + Math.random() * 52,
+      y: 24 + Math.random() * 52,
+      created_at: new Date().toISOString(),
+    };
+    state.traps.push(trap);
+    renderRadar();
+    showToast(`⚠️ Virtual Trap armed in #${state.spot.geohash_7}! Waiting for a rival...`, 'var(--amber)');
+
+    // Simulate async rival triggering the trap 6 seconds later
+    setTimeout(() => {
+      if (!trap.is_triggered) {
+        trap.is_triggered = true;
+        state.user.total_points += 25;
+        updateHud();
+        renderRadar();
+        SFX.boom();
+        showToast('💥 BOOM! A rival stepped on your Area Trap! +25 PTS', 'var(--lime)');
+      }
+    }, 6500);
+  }
+
+  document.getElementById('btn-plant-trap-home').addEventListener('click', plantAreaTrap);
+
+  // ===================== SCREEN 3: CHALLENGE / LOBBY OVERLAY =====================
+  function openLobby(mode, rival, defaultGame = 'auto') {
+    clearInterval(state.lobby.timerId);
+    state.lobby = { mode, rival, selectedGame: defaultGame, countdown: 10, timerId: null };
+
+    document.getElementById('lobby-title').textContent = mode === 'incoming' ? '📲 INCOMING CHALLENGE!' : '⚡ CHALLENGE RIVAL';
+    document.getElementById('lobby-rival-avatar').textContent = rival.avatar;
+    document.getElementById('lobby-rival-name').textContent = rival.username;
+    document.getElementById('lobby-rival-meta').textContent = `${rival.dist} · ${rival.isBot ? 'AI Shadow Bot' : 'Online · Idle'}`;
+
+    const pickerSec = document.getElementById('lobby-game-picker-section');
+    const incomingBanner = document.getElementById('lobby-incoming-banner');
+    const acceptBtn = document.getElementById('btn-lobby-accept');
+    const declineBtn = document.getElementById('btn-lobby-decline');
+
+    if (mode === 'incoming') {
+      pickerSec.style.display = 'none';
+      incomingBanner.style.display = 'block';
+      document.getElementById('incoming-game-name').textContent = formatGameName(defaultGame);
+      acceptBtn.textContent = '🔥 ACCEPT DUEL';
+      declineBtn.textContent = 'Decline';
+    } else {
+      pickerSec.style.display = 'block';
+      incomingBanner.style.display = 'none';
+      acceptBtn.textContent = '⚡ SEND CHALLENGE';
+      declineBtn.textContent = 'Cancel';
+      document.querySelectorAll('#game-picker-grid .game-pick-card').forEach(c => {
+        c.classList.toggle('selected', c.dataset.game === defaultGame);
+      });
+    }
+
+    updateLobbyCountdownUI();
+    document.getElementById('overlay-lobby').classList.add('open');
+
+    state.lobby.timerId = setInterval(() => {
+      state.lobby.countdown -= 1;
+      updateLobbyCountdownUI();
+      if (state.lobby.countdown <= 0) {
+        closeLobby();
+        showToast('Challenge expired (10s timeout).', 'var(--amber)');
+      }
+    }, 1000);
+  }
+
+  function updateLobbyCountdownUI() {
+    document.getElementById('lobby-countdown').textContent = state.lobby.countdown;
+    const total = 207.3;
+    const offset = total * (1 - state.lobby.countdown / 10);
+    document.getElementById('lobby-ring-progress').setAttribute('stroke-dashoffset', String(offset));
+  }
+
+  function closeLobby() {
+    clearInterval(state.lobby.timerId);
+    document.getElementById('overlay-lobby').classList.remove('open');
+  }
+
+  document.querySelectorAll('#game-picker-grid .game-pick-card').forEach(card => {
+    card.addEventListener('click', () => {
+      SFX.tap(1);
+      state.lobby.selectedGame = card.dataset.game;
+      document.querySelectorAll('#game-picker-grid .game-pick-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+  });
+
+  document.getElementById('btn-close-lobby').addEventListener('click', closeLobby);
+  document.getElementById('btn-lobby-decline').addEventListener('click', closeLobby);
+
+  document.getElementById('btn-report-rival').addEventListener('click', () => {
+    const rival = state.lobby.rival;
+    if (!rival) return;
+    state.reports.push({
+      id: 'rep_' + Math.random().toString(36).slice(2, 8),
+      reporter_id: state.user.id,
+      reported_id: rival.id,
+      reason: 'Unsportsmanlike / Blocked by user',
+      created_at: new Date().toISOString(),
+    });
+    state.blockedIds.add(rival.id);
+    closeLobby();
+    renderRadar();
+    showToast(`🚩 Reported & blocked ${rival.username} (saved to user_reports).`, 'var(--pink)');
+  });
+
+  document.getElementById('btn-lobby-accept').addEventListener('click', () => {
+    const rival = state.lobby.rival;
+    let game = state.lobby.selectedGame;
+    if (game === 'auto') {
+      const pool = ['fast_tap', 'tug_of_war', 'pass_bomb'];
+      game = pool[Math.floor(Math.random() * pool.length)];
+    }
+    closeLobby();
+    SFX.victory();
+    showToast(`${rival.username} accepted! Loading ${formatGameName(game)}...`, 'var(--lime)');
+    startMatch({ gameType: game, rival, isGhost: false });
+  });
+
+  function startGhostBossMatch() {
+    const ghostRival = {
+      id: state.areaBoss.boss_id,
+      username: `${state.areaBoss.boss_name} (Ghost)`,
+      avatar: state.areaBoss.boss_avatar,
+      dist: 'Async Record',
+      skill: state.areaBoss.high_score / 10,
+      isBot: true,
+    };
+    SFX.radarPing();
+    showToast(`👻 Racing Area Boss ghost (${state.areaBoss.high_score} pts target)!`, 'var(--amber)');
+    startMatch({ gameType: 'fast_tap', rival: ghostRival, isGhost: true, ghostTarget: state.areaBoss.high_score });
+  }
+
+  // ===================== SCREEN 4: GAME ARENA (3 MINI-GAMES) =====================
+  function cleanupMatch() {
+    if (!state.activeMatch) return;
+    clearInterval(state.activeMatch.tickId);
+    clearInterval(state.activeMatch.botId);
+    clearTimeout(state.activeMatch.extraTimer);
+    window.onkeydown = null;
+    state.activeMatch = null;
+  }
+
+  document.getElementById('btn-quit-match').addEventListener('click', () => {
+    cleanupMatch();
+    showScreen('screen-radar');
+    renderRadar();
+  });
+
+  function spawnParticle(text, xPercent = 50, yPercent = 55, color = 'var(--cyan)') {
+    const layer = document.getElementById('fx-layer');
+    const el = document.createElement('div');
+    el.className = 'float-particle';
+    el.textContent = text;
+    el.style.left = `${xPercent + (Math.random() * 24 - 12)}%`;
+    el.style.top = `${yPercent + (Math.random() * 14 - 7)}%`;
+    el.style.color = color;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 680);
+  }
+
+  function spawnTaunt(text, isRival = false) {
+    const layer = document.getElementById('fx-layer');
+    const b = document.createElement('div');
+    b.className = `taunt-bubble ${isRival ? 'rival' : ''}`;
+    b.textContent = `${isRival ? '😈 ' : `${state.user.avatar} `}${text}`;
+    b.style.left = isRival ? 'auto' : '14px';
+    b.style.right = isRival ? '14px' : 'auto';
+    b.style.bottom = isRival ? 'auto' : '74px';
+    b.style.top = isRival ? '66px' : 'auto';
+    layer.appendChild(b);
+    SFX.taunt();
+    setTimeout(() => b.remove(), 1850);
+  }
+
+  document.querySelectorAll('#taunt-bar .taunt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      spawnTaunt(btn.dataset.taunt, false);
+      // Rival reacts back occasionally
+      if (state.activeMatch && Math.random() < 0.65) {
+        const replies = ['🔥', '😂', 'Watch this!', 'Too slow!', '⚡'];
+        setTimeout(() => {
+          if (state.activeMatch) spawnTaunt(replies[Math.floor(Math.random() * replies.length)], true);
+        }, 650);
+      }
+    });
+  });
+
+  function startMatch(config) {
+    cleanupMatch();
+    state.lastMatchConfig = config;
+    showScreen('screen-arena');
+
+    const { gameType, rival, isGhost, ghostTarget } = config;
+    const modeEl = document.getElementById('arena-mode-label');
+    const subEl = document.getElementById('arena-match-sub');
+    const timerEl = document.getElementById('arena-timer');
+    timerEl.classList.remove('urgent');
+
+    if (gameType === 'fast_tap') {
+      modeEl.textContent = isGhost ? '👻 GHOST BOSS · FAST TAP' : '⚡ FAST TAP · 1V1';
+      subEl.textContent = `vs ${rival.username} (${rival.dist})`;
+      runFastTap(rival, isGhost, ghostTarget);
+    } else if (gameType === 'tug_of_war') {
+      modeEl.textContent = '🪢 TUG OF WAR · 1V1';
+      subEl.textContent = `vs ${rival.username} (${rival.dist})`;
+      runTugOfWar(rival);
+    } else {
+      modeEl.textContent = '💣 PASS THE BOMB · PARTY (4P)';
+      subEl.textContent = `${state.spot.name} · Survive the fuse!`;
+      runPassTheBomb();
+    }
+  }
+
+  // ---------- MINI-GAME 1: FAST TAP (10s + Anti-Cheat Monitor) ----------
+  function runFastTap(rival, isGhost, ghostTarget) {
+    const stage = document.getElementById('arena-stage');
+    const duration = 10.0;
+    let timeLeft = duration;
+    let myScore = 0;
+    let rivalScore = 0;
+    let recentTaps = [];
+    let antiCheatFlagged = false;
+    let flagReason = '';
+    const startTs = performance.now();
+
+    stage.innerHTML = `
+      <div class="vs-bars">
+        <div>
+          <div class="score-row-head">
+            <span style="color:var(--cyan)">${state.user.avatar} ${state.user.username} (YOU)</span>
+            <span id="ft-me-val" style="font-family:var(--font-mono);color:var(--cyan)">0</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill me" id="ft-me-bar" style="width:0%"></div></div>
+        </div>
+        <div>
+          <div class="score-row-head">
+            <span style="color:var(--pink)">${rival.avatar} ${rival.username}</span>
+            <span id="ft-rv-val" style="font-family:var(--font-mono);color:var(--pink)">0</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill rival" id="ft-rv-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="tap-reactor-wrap">
+        <button class="tap-reactor" id="ft-btn" aria-label="Tap rapidly">
+          <span class="tap-count-big" id="ft-big">0</span>
+          <span class="tap-sub-label">TAP RAPIDLY!</span>
+        </button>
+      </div>
+
+      <div class="anticheat-strip" id="ft-ac-strip">
+        <span id="ft-ac-text">🛡️ Anti-Cheat: 0.0/s (Max 18/s · 180 cap)</span>
+        <button class="icon-chip" id="btn-sim-cheat" style="height:24px;font-size:10px;padding:0 7px" title="Simulate 195 taps auto-clicker to test Edge Function rejection">Test Cheat</button>
+      </div>
+    `;
+
+    const tapBtn = document.getElementById('ft-btn');
+    const acStrip = document.getElementById('ft-ac-strip');
+    const acText = document.getElementById('ft-ac-text');
+
+    function updateBars() {
+      const cap = Math.max(85, ghostTarget || 75, myScore + 10, rivalScore + 10);
+      document.getElementById('ft-me-val').textContent = myScore;
+      document.getElementById('ft-rv-val').textContent = Math.floor(rivalScore);
+      document.getElementById('ft-big').textContent = myScore;
+      document.getElementById('ft-me-bar').style.width = `${Math.min(100, (myScore / cap) * 100)}%`;
+      document.getElementById('ft-rv-bar').style.width = `${Math.min(100, (rivalScore / cap) * 100)}%`;
+    }
+
+    function registerTap() {
+      if (!state.activeMatch) return;
+      myScore += 1;
+      const now = performance.now();
+      recentTaps.push(now);
+      recentTaps = recentTaps.filter(t => now - t <= 1000);
+      const tps = recentTaps.length;
+
+      SFX.tap(tps);
+      vibrate(12);
+      tapBtn.classList.add('hit');
+      setTimeout(() => tapBtn.classList.remove('hit'), 55);
+      if (myScore % 10 === 0) shakeScreen(false);
+      spawnParticle(tps >= 10 ? '⚡+1' : '+1', 50, 56, tps >= 10 ? 'var(--lime)' : 'var(--cyan)');
+
+      acText.textContent = `🛡️ Anti-Cheat: ${tps.toFixed(1)}/s (Max 18/s · 180 cap)`;
+      if (myScore > 180) {
+        antiCheatFlagged = true;
+        flagReason = `Score ${myScore} exceeds 180 tap human ceiling in 10s`;
+        acStrip.classList.add('warn');
+        acText.textContent = `🚨 FLAGGED: >180 taps! Edge Function will reject`;
+      }
+      updateBars();
+    }
+
+    tapBtn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      registerTap();
+    });
+
+    document.getElementById('btn-sim-cheat').addEventListener('click', () => {
+      myScore = 196;
+      antiCheatFlagged = true;
+      flagReason = 'Score 196 exceeds 180-tap ceiling (auto-clicker detected)';
+      acStrip.classList.add('warn');
+      acText.textContent = '🚨 AUTO-CLICKER DETECTED (196 taps) — Rejecting...';
+      shakeScreen(true);
+      SFX.boom();
+      updateBars();
+    });
+
+    window.onkeydown = e => {
+      if (e.code === 'Space' && !e.repeat) {
+        e.preventDefault();
+        registerTap();
+      }
+    };
+
+    const targetRate = isGhost ? (ghostTarget / duration) : (rival.skill || 4.8);
+    const tickId = setInterval(() => {
+      timeLeft = Math.max(0, timeLeft - 0.1);
+      const timerEl = document.getElementById('arena-timer');
+      timerEl.textContent = `${timeLeft.toFixed(1)}s`;
+      if (timeLeft <= 3.0) timerEl.classList.add('urgent');
+
+      // Advance rival smoothly with slight human jitter
+      const jitter = isGhost ? 1 : (0.7 + Math.random() * 0.65);
+      rivalScore += (targetRate * 0.1) * jitter;
+      updateBars();
+
+      if (timeLeft <= 0) {
+        const finalRival = isGhost ? ghostTarget : Math.round(rivalScore);
+        finishMatch({
+          gameType: 'fast_tap',
+          rival,
+          isGhost,
+          myScore,
+          rivalScore: finalRival,
+          won: !antiCheatFlagged && myScore >= finalRival,
+          flagged: antiCheatFlagged,
+          flagReason,
+          durationMs: Math.round(performance.now() - startTs),
+        });
+      }
+    }, 100);
+
+    state.activeMatch = { tickId, botId: null, extraTimer: null };
+  }
+
+  // ---------- MINI-GAME 2: TUG OF WAR (12s Plasma Rope Battle) ----------
+  function runTugOfWar(rival) {
+    const stage = document.getElementById('arena-stage');
+    let timeLeft = 12.0;
+    let knotPos = 50; // 0 = instant YOU win (left), 100 = instant RIVAL win (right)
+    let myPulls = 0;
+    let rivalPulls = 0;
+    const startTs = performance.now();
+
+    stage.innerHTML = `
+      <div class="tug-arena">
+        <div class="tug-fighters">
+          <span style="color:var(--cyan)">${state.user.avatar} YOU (<span id="tug-me-cnt">0</span>)</span>
+          <span style="font-size:11px;color:var(--text-muted)">PULL PAST 16% LINE!</span>
+          <span style="color:var(--pink)">(<span id="tug-rv-cnt">0</span>) ${rival.username.split('_')[0]} ${rival.avatar}</span>
+        </div>
+
+        <div class="tug-track-box">
+          <div class="tug-zone-win"></div>
+          <div class="tug-zone-lose"></div>
+          <div class="tug-center-line"></div>
+          <div class="tug-rope"></div>
+          <div class="tug-knot" id="tug-knot" style="left:50%">⚡</div>
+        </div>
+
+        <div style="text-align:center;font-size:12px;color:var(--text-muted)" id="tug-status">
+          Rapidly mash PULL or press SPACE to yank the neon rope!
+        </div>
+
+        <button class="tug-pull-btn" id="tug-pull-btn">🪢 PULL ROPE!</button>
+      </div>
+    `;
+
+    function updateRope() {
+      const knot = document.getElementById('tug-knot');
+      knot.style.left = `${Math.max(5, Math.min(95, knotPos))}%`;
+      document.getElementById('tug-me-cnt').textContent = myPulls;
+      document.getElementById('tug-rv-cnt').textContent = rivalPulls;
+      const status = document.getElementById('tug-status');
+      if (knotPos < 35) { status.textContent = '🔥 DOMINATING! One more surge for KO!'; status.style.color = 'var(--lime)'; }
+      else if (knotPos > 65) { status.textContent = '⚠️ RIVAL SURGING! PULL FASTER!'; status.style.color = 'var(--pink)'; }
+      else { status.textContent = 'Deadlock! Keep mashing!'; status.style.color = 'var(--cyan)'; }
+    }
+
+    function doPull() {
+      if (!state.activeMatch) return;
+      myPulls += 1;
+      knotPos -= 2.9;
+      SFX.ropePull();
+      vibrate(14);
+      if (myPulls % 6 === 0) shakeScreen(false);
+      spawnParticle('⚡', Math.max(12, knotPos), 46, 'var(--cyan)');
+      updateRope();
+
+      if (knotPos <= 15) {
+        finishMatch({
+          gameType: 'tug_of_war',
+          rival,
+          isGhost: false,
+          myScore: Math.max(60, myPulls + 25),
+          rivalScore: rivalPulls,
+          won: true,
+          flagged: false,
+          durationMs: Math.round(performance.now() - startTs),
+          koNote: 'INSTANT ROPE KO!',
+        });
+      }
+    }
+
+    document.getElementById('tug-pull-btn').addEventListener('pointerdown', e => {
+      e.preventDefault();
+      doPull();
+    });
+    window.onkeydown = e => {
+      if (e.code === 'Space' && !e.repeat) { e.preventDefault(); doPull(); }
+    };
+
+    const rivalPower = (rival.skill || 4.6) * 0.42;
+    const tickId = setInterval(() => {
+      timeLeft = Math.max(0, timeLeft - 0.1);
+      const timerEl = document.getElementById('arena-timer');
+      timerEl.textContent = `${timeLeft.toFixed(1)}s`;
+      if (timeLeft <= 3.0) timerEl.classList.add('urgent');
+
+      // Rival pulls back
+      if (Math.random() < 0.72) {
+        rivalPulls += 1;
+        knotPos += rivalPower * (0.65 + Math.random() * 0.7);
+      }
+      updateRope();
+
+      if (knotPos >= 85) {
+        finishMatch({
+          gameType: 'tug_of_war',
+          rival,
+          isGhost: false,
+          myScore: myPulls,
+          rivalScore: rivalPulls + 20,
+          won: false,
+          flagged: false,
+          durationMs: Math.round(performance.now() - startTs),
+        });
+      } else if (timeLeft <= 0) {
+        const won = knotPos <= 50;
+        finishMatch({
+          gameType: 'tug_of_war',
+          rival,
+          isGhost: false,
+          myScore: myPulls + (won ? 18 : 0),
+          rivalScore: rivalPulls + (won ? 0 : 18),
+          won,
+          flagged: false,
+          durationMs: Math.round(performance.now() - startTs),
+        });
+      }
+    }, 100);
+
+    state.activeMatch = { tickId, botId: null, extraTimer: null };
+  }
+
+  // ---------- MINI-GAME 3: PASS THE BOMB (Party 4-Player, 15s) ----------
+  function runPassTheBomb() {
+    const stage = document.getElementById('arena-stage');
+    const pool = getVisibleRivals().slice(0, 3);
+    while (pool.length < 3) {
+      pool.push(state.shadowBots[pool.length % state.shadowBots.length]);
+    }
+    const players = [
+      { id: state.user.id, username: `${state.user.username} (YOU)`, avatar: state.user.avatar, isMe: true },
+      ...pool.map(p => ({ id: p.id, username: p.username, avatar: p.avatar, isMe: false })),
+    ];
+
+    let timeLeft = 14.0;
+    let bombHolder = 0; // Start with player for immediate action!
+    let passes = 0;
+    let botCooldown = 0;
+    const startTs = performance.now();
+
+    function renderBombGrid() {
+      const meHasBomb = bombHolder === 0;
+      stage.innerHTML = `
+        <div class="bomb-center-callout ${meHasBomb ? '' : 'safe'}">
+          ${meHasBomb ? '💣 YOU HAVE THE BOMB! TAP ANY RIVAL TO THROW IT!' : `😅 ${players[bombHolder].username} has the bomb — brace yourself!`}
+        </div>
+        <div class="bomb-arena-grid">
+          ${players.map((p, idx) => {
+            const has = idx === bombHolder;
+            const targetable = meHasBomb && idx !== 0;
+            return `
+              <button class="bomb-player-card ${has ? 'holding-bomb' : ''} ${targetable ? 'targetable' : ''}" data-idx="${idx}" ${!targetable ? 'disabled' : ''}>
+                <div style="font-size:34px;line-height:1">${p.avatar}</div>
+                <div style="font-weight:900;font-size:12.5px;text-align:center">${p.username.split('_')[0]}${p.isMe ? ' (YOU)' : ''}</div>
+                <div style="font-size:11px;font-family:var(--font-mono);color:${has ? 'var(--pink)' : (targetable ? 'var(--cyan)' : 'var(--text-muted)')}">
+                  ${has ? '💣 HOLDING BOMB!' : (targetable ? 'TAP TO PASS →' : 'SAFE')}
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div style="text-align:center;font-size:11.5px;color:var(--text-muted)">
+          Quick Throw: Tap a glowing rival card (or press <code style="color:var(--cyan)">1 / 2 / 3</code>) · Passes: <strong style="color:var(--lime)">${passes}</strong>
+        </div>
+      `;
+
+      stage.querySelectorAll('.bomb-player-card.targetable').forEach(card => {
+        card.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          throwBombTo(Number(card.dataset.idx));
+        });
+      });
+    }
+
+    function throwBombTo(idx) {
+      if (!state.activeMatch || bombHolder !== 0 || idx === 0) return;
+      bombHolder = idx;
+      passes += 1;
+      botCooldown = 7 + Math.floor(Math.random() * 8); // 0.7s - 1.5s before bot throws
+      SFX.bombPass();
+      vibrate(25);
+      shakeScreen(false);
+      spawnParticle('💣→', 50, 48, 'var(--amber)');
+      renderBombGrid();
+    }
+
+    window.onkeydown = e => {
+      if (['Digit1', 'Digit2', 'Digit3'].includes(e.code)) {
+        throwBombTo(Number(e.code.replace('Digit', '')));
+      }
+    };
+
+    renderBombGrid();
+
+    let tickCount = 0;
+    const tickId = setInterval(() => {
+      tickCount += 1;
+      timeLeft = Math.max(0, timeLeft - 0.1);
+      const timerEl = document.getElementById('arena-timer');
+      timerEl.textContent = `${timeLeft.toFixed(1)}s`;
+      if (timeLeft <= 4.0) timerEl.classList.add('urgent');
+
+      // Bomb heartbeat sound speeds up near detonation
+      const beepEvery = timeLeft <= 3 ? 3 : (timeLeft <= 7 ? 6 : 10);
+      if (tickCount % beepEvery === 0) SFX.bombTick(timeLeft <= 3);
+
+      // Bot pass logic
+      if (bombHolder !== 0) {
+        botCooldown -= 1;
+        if (botCooldown <= 0 && timeLeft > 0.2) {
+          // 50% chance to pass back to player, 50% to another rival
+          const others = [0, 1, 2, 3].filter(i => i !== bombHolder);
+          bombHolder = Math.random() < 0.52 ? 0 : others[Math.floor(Math.random() * others.length)];
+          botCooldown = 6 + Math.floor(Math.random() * 8);
+          SFX.bombPass();
+          if (bombHolder === 0) { vibrate([30, 20, 30]); shakeScreen(false); }
+          renderBombGrid();
+        }
+      }
+
+      if (timeLeft <= 0) {
+        SFX.boom();
+        shakeScreen(true);
+        vibrate([80, 40, 120]);
+        const survived = bombHolder !== 0;
+        const eliminated = players[bombHolder];
+        finishMatch({
+          gameType: 'pass_bomb',
+          rival: pool[0],
+          isGhost: false,
+          myScore: survived ? 65 + passes * 5 : 20,
+          rivalScore: survived ? 35 : 70,
+          won: survived,
+          flagged: false,
+          durationMs: Math.round(performance.now() - startTs),
+          koNote: survived ? `💥 ${eliminated.username} exploded!` : '💥 Bomb detonated in your hands!',
+        });
+      }
+    }, 100);
+
+    state.activeMatch = { tickId, botId: null, extraTimer: null };
+  }
+
+  // ===================== SCREEN 5: RESULT, ANTI-CHEAT & AREA BOSS =====================
+  function finishMatch(res) {
+    cleanupMatch();
+
+    const matchId = 'M-' + Math.floor(1000 + Math.random() * 9000);
+    let crownedNewBoss = false;
+    let pointsEarned = 0;
+
+    if (!res.flagged) {
+      if (res.won) {
+        state.user.total_wins += 1;
+        pointsEarned = 50;
+        if (res.myScore > state.areaBoss.high_score || res.isGhost) {
+          crownedNewBoss = true;
+          pointsEarned = 120;
+          state.areaBoss = {
+            geohash_7: state.spot.geohash_7,
+            spot_name: state.spot.name,
+            boss_id: state.user.id,
+            boss_name: state.user.username,
+            boss_avatar: state.user.avatar,
+            high_score: Math.max(res.myScore, state.areaBoss.high_score + 1),
+            game_type: res.gameType,
+            captured_at: new Date().toISOString(),
+          };
+        }
+        state.user.total_points += pointsEarned;
+      } else {
+        pointsEarned = 10; // participation points
+        state.user.total_points += pointsEarned;
+      }
+
+      state.matches.unshift({
+        id: matchId,
+        game_type: res.gameType,
+        geohash_7: state.spot.geohash_7,
+        player_ids: [state.user.id, res.rival.id],
+        winner_id: res.won ? state.user.id : res.rival.id,
+        scores: { [state.user.username]: res.myScore, [res.rival.username]: res.rivalScore },
+        is_ghost_match: Boolean(res.isGhost),
+        created_at: new Date().toISOString(),
+      });
+    }
+
+    // Render Result Screen
+    const hero = document.getElementById('result-hero');
+    hero.className = 'result-hero';
+    if (res.flagged) {
+      hero.classList.add('loss');
+      document.getElementById('result-icon').textContent = '🚨';
+      document.getElementById('result-title').textContent = 'ANTI-CHEAT FLAGGED';
+      document.getElementById('result-sub').textContent = res.flagReason || 'Score rejected by server sanity check.';
+      document.getElementById('result-pts').textContent = '0 PTS · REJECTED';
+      SFX.defeat();
+    } else if (crownedNewBoss) {
+      hero.classList.add('boss-win');
+      document.getElementById('result-icon').textContent = '👑';
+      document.getElementById('result-title').textContent = 'NEW AREA BOSS!';
+      document.getElementById('result-sub').textContent = `You captured ${state.spot.name} (#${state.spot.geohash_7})!`;
+      document.getElementById('result-pts').textContent = `+${pointsEarned} BOSS CROWN PTS`;
+      SFX.victory();
+      fireConfetti();
+    } else if (res.won) {
+      document.getElementById('result-icon').textContent = '🏆';
+      document.getElementById('result-title').textContent = 'VICTORY!';
+      document.getElementById('result-sub').textContent = res.koNote || `You dominated ${formatGameName(res.gameType)}!`;
+      document.getElementById('result-pts').textContent = `+${pointsEarned} AREA PTS`;
+      SFX.victory();
+      fireConfetti();
+    } else {
+      hero.classList.add('loss');
+      document.getElementById('result-icon').textContent = '💀';
+      document.getElementById('result-title').textContent = 'DEFEAT!';
+      document.getElementById('result-sub').textContent = res.koNote || `${res.rival.username} held the street!`;
+      document.getElementById('result-pts').textContent = `+${pointsEarned} EFFORT PTS`;
+      SFX.defeat();
+    }
+
+    document.getElementById('result-scores').innerHTML = `
+      <div class="score-line ${res.won && !res.flagged ? 'winner' : ''}">
+        <span>${state.user.avatar} ${state.user.username} (YOU)</span>
+        <span style="font-family:var(--font-mono);color:var(--cyan)">${res.myScore} pts</span>
+      </div>
+      <div class="score-line ${!res.won && !res.flagged ? 'winner' : ''}">
+        <span>${res.rival.avatar} ${res.rival.username}</span>
+        <span style="font-family:var(--font-mono);color:var(--pink)">${res.rivalScore} pts</span>
+      </div>
+    `;
+
+    const stamp = document.getElementById('result-edge-stamp');
+    stamp.classList.toggle('flagged', Boolean(res.flagged));
+    stamp.innerHTML = res.flagged
+      ? `<span>✕ Rejected by validate-match-score (HTTP 422)</span><span>#${matchId}</span>`
+      : `<span>✓ Verified by validate-match-score (${(res.durationMs / 1000).toFixed(1)}s)</span><span>#${matchId}</span>`;
+
+    showScreen('screen-result');
+  }
+
+  document.getElementById('btn-rematch').addEventListener('click', () => {
+    if (state.lastMatchConfig) startMatch(state.lastMatchConfig);
+  });
+  document.getElementById('btn-result-ghost').addEventListener('click', startGhostBossMatch);
+  document.getElementById('btn-leave-trap').addEventListener('click', () => {
+    plantAreaTrap();
+    showScreen('screen-radar');
+  });
+  document.getElementById('btn-back-radar').addEventListener('click', () => {
+    showScreen('screen-radar');
+    renderRadar();
+  });
+
+  // ===================== LEADERBOARD MODAL =====================
+  function openLeaderboard() {
+    renderLeaderboard();
+    document.getElementById('overlay-leaderboard').classList.add('open');
+  }
+
+  function renderLeaderboard() {
+    const scope = state.activeLbScope;
+    const base = [
+      { name: state.user.username, avatar: state.user.avatar, pts: state.user.total_points, isMe: true },
+      ...state.rivals.map(r => ({ name: r.username, avatar: r.avatar, pts: r.points, isMe: false })),
+    ];
+    if (scope === 'street') {
+      base.push({ name: 'BazaarKing_01', avatar: '👑', pts: 720, isMe: false });
+      base.push({ name: 'ChaiMaster_64', avatar: '🔥', pts: 590, isMe: false });
+    } else if (scope === 'town') {
+      base.push({ name: 'ChennaiChamp_99', avatar: '🐉', pts: 1480, isMe: false });
+      base.push({ name: 'OorKattu_OG', avatar: '👑', pts: 1210, isMe: false });
+      base.push({ name: 'TurboLegend_7', avatar: '⚡', pts: 980, isMe: false });
+    }
+    base.sort((a, b) => b.pts - a.pts);
+
+    document.getElementById('lb-list').innerHTML = base.slice(0, 7).map((row, i) => `
+      <div class="lb-row ${row.isMe ? 'me' : ''}">
+        <div style="display:flex;align-items:center;gap:9px">
+          <span class="lb-rank">#${i + 1}</span>
+          <span style="font-size:18px">${row.avatar}</span>
+          <span style="font-weight:800">${row.name}${row.isMe ? ' (YOU)' : ''}</span>
+        </div>
+        <span style="font-family:var(--font-mono);font-weight:900;color:var(--cyan)">${row.pts} pts</span>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('btn-open-leaderboard').addEventListener('click', openLeaderboard);
+  document.getElementById('btn-result-lb').addEventListener('click', openLeaderboard);
+  document.getElementById('btn-close-lb').addEventListener('click', () => {
+    document.getElementById('overlay-leaderboard').classList.remove('open');
+  });
+  document.querySelectorAll('#lb-tabs .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.activeLbScope = btn.dataset.scope;
+      document.querySelectorAll('#lb-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderLeaderboard();
+    });
+  });
+
+  // ===================== LIVE SUPABASE INSPECTOR =====================
+  function renderDbTable(table) {
+    state.activeDbTable = table;
+    document.querySelectorAll('#overlay-db .tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.table === table);
+    });
+    const snapshots = {
+      profiles: [state.user],
+      active_locations: [
+        {
+          user_id: state.user.id,
+          geohash_6: state.spot.geohash_6,
+          geohash_7: state.spot.geohash_7,
+          lat_approx: state.spot.lat_approx,
+          lng_approx: state.spot.lng_approx,
+          status: state.activeMatch ? 'in_match' : 'idle',
+          is_ghost_mode: state.user.is_ghost_mode,
+          last_seen: new Date().toISOString(),
+        },
+      ],
+      area_bosses: [state.areaBoss],
+      matches: state.matches.length ? state.matches : [{ info: 'Play a match to see validated records inserted here!' }],
+      area_traps: state.traps.length ? state.traps : [{ info: 'Plant a trap from Radar or Result screen!' }],
+      user_reports: state.reports.length ? state.reports : [{ info: 'No safety reports submitted.' }],
+    };
+    document.getElementById('db-json').textContent = JSON.stringify(snapshots[table], null, 2);
+  }
+
+  document.getElementById('btn-db').addEventListener('click', () => {
+    renderDbTable(state.activeDbTable);
+    document.getElementById('overlay-db').classList.add('open');
+  });
+  document.getElementById('btn-close-db').addEventListener('click', () => {
+    document.getElementById('overlay-db').classList.remove('open');
+  });
+  document.querySelectorAll('#overlay-db .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => renderDbTable(btn.dataset.table));
+  });
+
+  // Sound toggle
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    SFX.enabled = !SFX.enabled;
+    const btn = document.getElementById('btn-sound');
+    btn.textContent = SFX.enabled ? '🔊' : '🔇';
+    btn.classList.toggle('active', !SFX.enabled);
+    if (SFX.enabled) SFX.tap(2);
+  });
+
+  // ===================== CONFETTI BURST =====================
+  function fireConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const shell = document.getElementById('app-shell');
+    canvas.width = shell.clientWidth;
+    canvas.height = shell.clientHeight;
+    const ctx = canvas.getContext('2d');
+    const colors = ['#00f5ff', '#ff007a', '#b8ff00', '#ffb800', '#ffffff'];
+    const pieces = Array.from({ length: 64 }, () => ({
+      x: canvas.width / 2,
+      y: canvas.height * 0.28,
+      vx: (Math.random() - 0.5) * 11,
+      vy: (Math.random() - 0.85) * 11,
+      size: 5 + Math.random() * 5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.25,
+    }));
+
+    let frames = 0;
+    function step() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+      if (++frames < 85) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(step);
+  }
+})();
+</script>
+</body>
+</html>
