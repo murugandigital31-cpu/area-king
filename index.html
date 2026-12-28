@@ -2064,9 +2064,9 @@
               <span class="mode-opt-title">Fast Tap</span>
               <span class="mode-opt-sub">10s speed clash</span>
             </button>
-            <button class="mode-opt" data-game="tug_of_war">
-              <span class="mode-opt-title">Tug of War</span>
-              <span class="mode-opt-sub">12s rope surge</span>
+            <button class="mode-opt" data-game="compass_lock">
+              <span class="mode-opt-title">Compass Lock</span>
+              <span class="mode-opt-sub">12s precision timing</span>
             </button>
             <button class="mode-opt" data-game="pass_bomb">
               <span class="mode-opt-title">Pass the Bomb</span>
@@ -2613,7 +2613,7 @@
 
   document.getElementById('dr-incoming').addEventListener('click', () => {
     document.getElementById('drawer-loadout').classList.remove('open');
-    const games = ['fast_tap', 'tug_of_war', 'pass_bomb'];
+    const games = ['fast_tap', 'compass_lock', 'pass_bomb'];
     openLobby('incoming', selectedRival(), games[Math.floor(Math.random() * games.length)]);
   });
 
@@ -2746,7 +2746,7 @@
     const rival = state.lobby.rival;
     let game = state.lobby.game;
     if (game === 'auto') {
-      const pool = ['fast_tap', 'tug_of_war', 'pass_bomb'];
+      const pool = ['fast_tap', 'compass_lock', 'pass_bomb'];
       game = pool[Math.floor(Math.random() * pool.length)];
     }
     closeLobby();
@@ -2755,7 +2755,7 @@
 
   function gameTitle(g) {
     if (g === 'fast_tap') return 'Fast Tap';
-    if (g === 'tug_of_war') return 'Tug of War';
+    if (g === 'compass_lock') return 'Compass Lock';
     if (g === 'pass_bomb') return 'Pass the Bomb';
     return 'Auto';
   }
@@ -2830,13 +2830,13 @@
     clock.classList.remove('urgent');
 
     if (cfg.game === 'fast_tap') {
-      document.getElementById('arena-kicker').textContent = cfg.isGhost ? 'GHOST BOSS · FAST TAP' : 'FAST TAP · 1V1';
+      document.getElementById('arena-kicker').textContent = cfg.isGhost ? 'GHOST BOSS · FAST TAP' : 'FAST TAP · LIVE 2X';
       document.getElementById('arena-vs').textContent = `vs ${cfg.rival.username}`;
       runFastTap(cfg);
-    } else if (cfg.game === 'tug_of_war') {
-      document.getElementById('arena-kicker').textContent = 'TUG OF WAR · 1V1';
+    } else if (cfg.game === 'compass_lock') {
+      document.getElementById('arena-kicker').textContent = 'COMPASS LOCK · PRECISION';
       document.getElementById('arena-vs').textContent = `vs ${cfg.rival.username}`;
-      runTugOfWar(cfg);
+      runCompassLock(cfg);
     } else {
       document.getElementById('arena-kicker').textContent = 'PASS THE BOMB · 4P PARTY';
       document.getElementById('arena-vs').textContent = `${currentSpot().name} · Survive the fuse`;
@@ -2934,66 +2934,121 @@
     state.activeMatch = { tick };
   }
 
-  function runTugOfWar(cfg) {
+  function runCompassLock(cfg) {
     const body = document.getElementById('arena-body');
-    let timeLeft = 12.0, pos = 50, my = 0, rv = 0;
+    let timeLeft = 12.0, my = 0, rv = 0, streak = 1;
+    let needleDeg = 0, speed = 4.6, dir = 1;
+    let targetCenter = 80 + Math.random() * 200, targetWidth = 54;
     const startTs = performance.now();
 
+    function arcPath(centerDeg, widthDeg, r = 82) {
+      const startDeg = centerDeg - widthDeg / 2 - 90;
+      const endDeg = centerDeg + widthDeg / 2 - 90;
+      const s = startDeg * Math.PI / 180;
+      const e = endDeg * Math.PI / 180;
+      const x1 = 105 + r * Math.cos(s), y1 = 105 + r * Math.sin(s);
+      const x2 = 105 + r * Math.cos(e), y2 = 105 + r * Math.sin(e);
+      return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    }
+
     body.innerHTML = `
-      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
-        <span style="color:var(--gold)">You (<span id="tw-my">0</span>)</span>
-        <span style="color:var(--text-sec)">(<span id="tw-rv">0</span>) ${cfg.rival.username.split('_')[0]}</span>
+      <div class="meter-card">
+        <div>
+          <div class="meter-head"><span>${state.user.username}</span><span id="cl-my" style="font-family:var(--mono);color:var(--gold)">0</span></div>
+          <div class="meter-track"><div class="meter-fill gold" id="cl-my-b" style="width:0%"></div></div>
+        </div>
+        <div>
+          <div class="meter-head"><span style="color:var(--text-sec)">${cfg.rival.username}</span><span id="cl-rv" style="font-family:var(--mono);color:var(--text-sec)">0</span></div>
+          <div class="meter-track"><div class="meter-fill slate" id="cl-rv-b" style="width:0%"></div></div>
+        </div>
       </div>
-      <div class="tug-rail">
-        <div class="tug-win-zone"></div>
-        <div class="tug-lose-zone"></div>
-        <div class="tug-cord"></div>
-        <div class="tug-node" id="tw-node" style="left:50%"></div>
+
+      <div style="display:flex;justify-content:center">
+        <svg id="cl-svg" width="210" height="210" viewBox="0 0 210 210" style="cursor:pointer">
+          <circle cx="105" cy="105" r="96" fill="rgba(16,16,14,0.86)" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" />
+          <circle cx="105" cy="105" r="82" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8" />
+          <path id="cl-arc-glow" d="${arcPath(targetCenter, targetWidth)}" fill="none" stroke="rgba(245,186,24,0.34)" stroke-width="16" stroke-linecap="round" />
+          <path id="cl-arc" d="${arcPath(targetCenter, targetWidth)}" fill="none" stroke="#ffd95e" stroke-width="7" stroke-linecap="round" />
+          <text x="105" y="23" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">N</text>
+          <text x="105" y="195" text-anchor="middle" fill="#8c897f" font-size="10" font-weight="600">S</text>
+          <text x="192" y="109" text-anchor="middle" fill="#8c897f" font-size="10" font-weight="600">E</text>
+          <text x="18" y="109" text-anchor="middle" fill="#8c897f" font-size="10" font-weight="600">W</text>
+          <g id="cl-needle" transform="rotate(0 105 105)">
+            <polygon points="105,28 99,105 111,105" fill="#f5ba18" />
+            <polygon points="105,172 99,105 111,105" fill="#ffffff" opacity="0.82" />
+            <circle cx="105" cy="105" r="5.5" fill="#0d0d0b" stroke="#f5ba18" stroke-width="2" />
+          </g>
+        </svg>
       </div>
-      <div id="tw-note" style="text-align:center;font-size:12.5px;color:var(--text-sec)">
-        Pull the golden knot across the left marker for instant KO
+
+      <div id="cl-msg" style="text-align:center;font-size:12.5px;font-weight:600;color:var(--gold-bright)">
+        Tap when the golden needle enters the glowing arc
       </div>
-      <button class="gold-pull-btn" id="tw-pull">PULL ROPE</button>
+
+      <button class="gold-pull-btn" id="cl-btn" style="height:64px;font-size:16px">LOCK BEARING (1X STREAK)</button>
     `;
 
-    function sync() {
-      document.getElementById('tw-node').style.left = `${Math.max(5, Math.min(95, pos))}%`;
-      document.getElementById('tw-my').textContent = my;
-      document.getElementById('tw-rv').textContent = rv;
+    function syncBars() {
+      const cap = Math.max(120, my + 20, Math.round(rv) + 20);
+      document.getElementById('cl-my').textContent = my;
+      document.getElementById('cl-rv').textContent = Math.floor(rv);
+      document.getElementById('cl-my-b').style.width = `${Math.min(100, (my / cap) * 100)}%`;
+      document.getElementById('cl-rv-b').style.width = `${Math.min(100, (rv / cap) * 100)}%`;
+      document.getElementById('cl-btn').textContent = `LOCK BEARING (${streak}X STREAK)`;
     }
 
-    function pull() {
+    function lockHit() {
       if (!state.activeMatch) return;
-      my += 1;
-      pos -= 2.9;
-      SFX.pull();
-      vib(14);
-      if (my % 8 === 0) shake(false);
-      spawnSpark('PULL', Math.max(14, pos), 46);
-      sync();
-      if (pos <= 15) {
-        finishMatch({ ...cfg, myScore: Math.max(60, my + 24), rivalScore: rv, won: true, flagged: false, note: 'Instant Rope KO', durationMs: Math.round(performance.now() - startTs) });
+      let diff = Math.abs(needleDeg - targetCenter);
+      if (diff > 180) diff = 360 - diff;
+      const half = targetWidth / 2;
+      if (diff <= half) {
+        const perfect = diff <= half * 0.42;
+        const pts = (perfect ? 20 : 10) * streak;
+        my += pts;
+        streak = Math.min(3, streak + 1);
+        targetWidth = Math.max(26, targetWidth - 3.5);
+        speed = Math.min(9.2, speed + 0.55);
+        dir = -dir;
+        targetCenter = (targetCenter + 95 + Math.random() * 140) % 360;
+        const p = arcPath(targetCenter, targetWidth);
+        document.getElementById('cl-arc').setAttribute('d', p);
+        document.getElementById('cl-arc-glow').setAttribute('d', p);
+        document.getElementById('cl-msg').textContent = perfect ? `PERFECT LOCK! +${pts} (${streak}x)` : `LOCKED! +${pts} (${streak}x)`;
+        SFX.tap(streak * 3);
+        vib(18);
+        if (perfect) shake(false);
+        spawnSpark(`+${pts}`, 50, 48);
+      } else {
+        streak = 1;
+        document.getElementById('cl-msg').textContent = 'Missed arc — streak reset to 1x';
+        SFX.loss();
+        vib(10);
       }
+      syncBars();
     }
 
-    document.getElementById('tw-pull').addEventListener('pointerdown', e => { e.preventDefault(); pull(); });
-    window.onkeydown = e => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); pull(); } };
+    document.getElementById('cl-btn').addEventListener('pointerdown', e => { e.preventDefault(); lockHit(); });
+    document.getElementById('cl-svg').addEventListener('pointerdown', e => { e.preventDefault(); lockHit(); });
+    window.onkeydown = e => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); lockHit(); } };
 
-    const power = (cfg.rival.skill || 4.5) * 0.42;
     const tick = setInterval(() => {
-      timeLeft = Math.max(0, timeLeft - 0.1);
+      timeLeft = Math.max(0, timeLeft - 0.033);
+      needleDeg = (needleDeg + speed * dir) % 360;
+      if (needleDeg < 0) needleDeg += 360;
+      document.getElementById('cl-needle').setAttribute('transform', `rotate(${needleDeg.toFixed(1)} 105 105)`);
+
       const cl = document.getElementById('arena-clock');
       cl.textContent = `${timeLeft.toFixed(1)}s`;
       if (timeLeft <= 3) cl.classList.add('urgent');
-      if (Math.random() < 0.72) { rv += 1; pos += power * (0.65 + Math.random() * 0.7); }
-      sync();
-      if (pos >= 85) {
-        finishMatch({ ...cfg, myScore: my, rivalScore: rv + 20, won: false, flagged: false, durationMs: Math.round(performance.now() - startTs) });
-      } else if (timeLeft <= 0) {
-        const won = pos <= 50;
-        finishMatch({ ...cfg, myScore: my + (won ? 18 : 0), rivalScore: rv + (won ? 0 : 18), won, flagged: false, durationMs: Math.round(performance.now() - startTs) });
+      rv += 8.0 * 0.033;
+      syncBars();
+
+      if (timeLeft <= 0) {
+        const finalRv = Math.round(rv);
+        finishMatch({ ...cfg, myScore: my, rivalScore: finalRv, won: my >= finalRv, flagged: false, durationMs: Math.round(performance.now() - startTs) });
       }
-    }, 100);
+    }, 33);
     state.activeMatch = { tick };
   }
 
