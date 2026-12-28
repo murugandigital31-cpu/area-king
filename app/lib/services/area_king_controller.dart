@@ -2,15 +2,16 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/game_models.dart';
 import 'game_rules_service.dart';
 import 'geohash_service.dart';
+import 'supabase_repository.dart';
 
 class AreaKingController extends ChangeNotifier {
   static const List<String> rangeLabels = ['500 m', '2.0 km', '5.0 km', 'Town'];
 
   final bool supabaseEnabled;
+  final SupabaseRepository _repo = SupabaseRepository();
   final math.Random _rng = math.Random();
 
   PlayerProfile profile = PlayerProfile(
@@ -204,21 +205,25 @@ class AreaKingController extends ChangeNotifier {
         shieldPct: currentSpotDecayedShield,
       );
 
-  /// Bootstraps anonymous Supabase auth when keys are provided via `--dart-define`.
+  /// Bootstraps anonymous Supabase auth and joins the live geohash_6 Presence radar.
   Future<void> initAnonymousSession() async {
     if (!supabaseEnabled) return;
     try {
-      final auth = Supabase.instance.client.auth;
-      if (auth.currentSession == null) {
-        await auth.signInAnonymously();
-      }
-      final uid = auth.currentUser?.id;
-      if (uid != null) {
-        profile = PlayerProfile(
-          id: uid,
-          username: profile.username,
-          avatarId: profile.avatarId,
-          totalPoints: profile.totalPoints,
+      final loaded = await _repo.ensureGuestProfile(profile);
+      if (loaded != null) {
+        profile = loaded;
+        await _repo.joinBlockRadar(
+          profile: profile,
+          geohash6: currentSpot.geohash6,
+          geohash7: currentSpot.geohash7,
+          latApprox: 13.082,
+          lngApprox: 80.271,
+          onPresenceSync: (liveBlips) {
+            if (liveBlips.isNotEmpty) {
+              rivals = liveBlips;
+              notifyListeners();
+            }
+          },
         );
         notifyListeners();
       }
@@ -320,6 +325,15 @@ class AreaKingController extends ChangeNotifier {
 
   void blockRival(RivalBlip rival) {
     blockedIds.add(rival.id);
+    if (supabaseEnabled) {
+      unawaited(
+        _repo.reportUser(
+          reporterId: profile.id,
+          reportedId: rival.id,
+          reason: 'Blocked by user',
+        ),
+      );
+    }
     showToast('${rival.username} reported & blocked');
     notifyListeners();
   }
@@ -336,6 +350,9 @@ class AreaKingController extends ChangeNotifier {
       expiresAt: DateTime.now().add(const Duration(hours: 24)),
     );
     traps.add(trap);
+    if (supabaseEnabled) {
+      unawaited(_repo.plantTrap(geohash7: currentSpot.geohash7, userId: profile.id));
+    }
     showToast('Virtual Trap armed at ${currentSpot.spotName} (#${currentSpot.geohash7})');
     notifyListeners();
 
@@ -382,6 +399,23 @@ class AreaKingController extends ChangeNotifier {
     var xp = 0;
 
     if (!check.flagged) {
+      if (supabaseEnabled) {
+        unawaited(
+          _repo.submitValidatedMatch(
+            gameType: gameType,
+            geohash7: currentSpot.geohash7,
+            geohash6: currentSpot.geohash6,
+            spotName: currentSpot.spotName,
+            playerIds: [profile.id, rival.id],
+            scores: {profile.id: myScore, rival.id: rivalScore},
+            durationMs: durationMs,
+            isGhostMatch: isGhostMatch,
+            isLive2x: isLive2x,
+            tapIntervalsMs: tapIntervalsMs,
+          ),
+        );
+      }
+
       if (won) {
         final effectiveTarget = currentSpotEffectiveTarget;
         final base = (myScore > effectiveTarget || isGhostMatch) ? 120 : 50;
@@ -453,6 +487,7 @@ class AreaKingController extends ChangeNotifier {
   @override
   void dispose() {
     _toastTimer?.cancel();
+    unawaited(_repo.dispose());
     super.dispose();
   }
 }
